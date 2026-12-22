@@ -11,4 +11,6 @@ export declare class UsersService extends BaseService<User> {
     register(input: RegisterInput): Promise<User>;
     registerWithRole(input: RegisterInput, role: UserRole): Promise<User>;
     verifyPassword(user: User, password: string): Promise<boolean>;
+    setPassword(userId: string, password: string): Promise<void>;
+    setRole(userId: string, role: UserRole): Promise<void>;
 }

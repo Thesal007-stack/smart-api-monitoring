@@ -4,21 +4,30 @@
 
 ## High-level diagram
 
+**Smart API (target runtime):** NGINX is the API gateway. The browser talks only to NGINX; it routes the dashboard to Next.js and GraphQL (and other `/api/*` routes) to NestJS.
+
 ```
-┌─────────────────────────────────────────────────────────────────┐
-│  apps/web (Next.js)                                              │
-│  React · TypeScript · Apollo Client · Tailwind · Recharts        │
-└────────────────────────────┬────────────────────────────────────┘
-                             │ GraphQL (HTTP) /api/graphql (proxied)
-                             ▼
-┌─────────────────────────────────────────────────────────────────┐
-│  apps/api (NestJS) — layered backend                             │
-│  Presentation → Application → Domain ← Infrastructure            │
-└────────────────────────────┬────────────────────────────────────┘
-                             │
-                             ▼
-                    PostgreSQL
+                         Browser
+                            │
+                            ▼
+┌──────────────────────────────────────────────────────────────────┐
+│  NGINX — API gateway (TLS, routing)                               │
+│  `/`              → apps/web (Next.js)                            │
+│  `/api/*`         → apps/api (NestJS), incl. `/api/graphql`       │
+└────────────┬───────────────────────────────┬─────────────────────┘
+             │                               │
+             ▼                               ▼
+┌────────────────────────────┐   ┌──────────────────────────────────┐
+│  apps/web (Next.js)         │   │  apps/api (NestJS)                │
+│  Apollo Client → same-origin│   │  Presentation → Application →     │
+│  `/api/graphql` on the host │   │  Domain ← Infrastructure          │
+└────────────────────────────┘   └──────────────┬───────────────────┘
+                                                │
+                                                ▼
+                                         PostgreSQL
 ```
+
+**Local development:** Docker Compose runs Postgres only; `npm run dev` starts web + API without NGINX. Next.js **rewrites** `/api/*` to `API_URL` ([DEPLOYMENT.md](./DEPLOYMENT.md)) so Apollo can keep using relative `/api/graphql`. Production and prod-like stacks should use NGINX instead of Next rewrites for API routing.
 
 ## Backend layers
 
@@ -162,13 +171,25 @@ apps/web/src/
 
 | Component | v1 | Later |
 |-----------|----|-------|
+| **NGINX** | API gateway: web + `/api/*` → NestJS | Same; optional WAF / rate limits at edge |
 | PostgreSQL | Docker Compose | Managed RDS / Cloud SQL |
 | Redis | — | BullMQ backend |
 | Worker process | In-process Nest scheduler | Optional separate worker app |
 
+### API gateway (NGINX)
+
+| Route | Upstream | Notes |
+|-------|----------|--------|
+| `/` | Next.js (`apps/web`) | App Router, static assets |
+| `/api/graphql` | NestJS (`apps/api`) | GraphQL over HTTP; global prefix `api` |
+| `/api/*` | NestJS | Health and future REST hooks |
+
+Configure `proxy_set_header Host`, `X-Forwarded-For`, and `X-Forwarded-Proto` so Nest sees the client IP and scheme (needed for login rate limiting and secure cookies). Example config: [DEPLOYMENT.md](./DEPLOYMENT.md).
+
 ## Security architecture
 
 - JWT in `Authorization: Bearer` for GraphQL (guards on resolvers).
+- **Login rate limiting:** at most **5 `login` attempts per minute** per client (Nest `@nestjs/throttler` on the `login` mutation); see [AUTHENTICATION.md](./AUTHENTICATION.md).
 - Monitoring requests pass through an SSRF allowlist in `ProbeService` (application).
 - Credentials encrypted at rest; redacted in application logs.
 

@@ -33,10 +33,18 @@ let UsersService = class UsersService extends BaseService {
     async registerWithRole(input, role) {
         await this.ensureEmailNotRegistered(input.email);
         const passwordHash = await bcrypt.hash(input.password, BCRYPT_ROUNDS);
-        return this.create({ email: input.email, passwordHash, role });
+        const email = input.email.trim().toLowerCase();
+        return this.create({ email, passwordHash, role });
     }
     verifyPassword(user, password) {
         return bcrypt.compare(password, user.passwordHash);
+    }
+    async setPassword(userId, password) {
+        const passwordHash = await bcrypt.hash(password, BCRYPT_ROUNDS);
+        await this.update(userId, { passwordHash });
+    }
+    async setRole(userId, role) {
+        await this.update(userId, { role });
     }
 };
 UsersService = __decorate([

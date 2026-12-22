@@ -1,6 +1,10 @@
 import { z } from "zod";
 
-const emailSchema = z.email();
+const emailSchema = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .pipe(z.email());
 
 /** Registration: minimum length and basic complexity (see AUTHENTICATION.md). */
 const registerPasswordSchema = z
@@ -18,7 +22,7 @@ export const registerInputSchema = z.object({
 
 export const loginInputSchema = z.object({
   email: emailSchema,
-  password: z.string().min(1, "Password is required"),
+  password: z.string().trim().min(1, "Password is required"),
 });
 
 export type RegisterInput = z.infer<typeof registerInputSchema>;

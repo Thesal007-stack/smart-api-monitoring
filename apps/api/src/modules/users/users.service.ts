@@ -33,11 +33,22 @@ export class UsersService extends BaseService<User> {
   async registerWithRole(input: RegisterInput, role: UserRole): Promise<User> {
     await this.ensureEmailNotRegistered(input.email);
     const passwordHash = await bcrypt.hash(input.password, BCRYPT_ROUNDS);
-    return this.create({ email: input.email, passwordHash, role });
+    const email = input.email.trim().toLowerCase();
+    return this.create({ email, passwordHash, role });
   }
   
   /** Verify password against stored hash. */
   verifyPassword(user: User, password: string): Promise<boolean> {
     return bcrypt.compare(password, user.passwordHash);
+  }
+
+  /** Dev seeds — reset password hash without GraphQL. */
+  async setPassword(userId: string, password: string): Promise<void> {
+    const passwordHash = await bcrypt.hash(password, BCRYPT_ROUNDS);
+    await this.update(userId, { passwordHash });
+  }
+
+  async setRole(userId: string, role: UserRole): Promise<void> {
+    await this.update(userId, { role });
   }
 }

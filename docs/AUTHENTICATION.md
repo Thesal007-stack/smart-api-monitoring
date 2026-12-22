@@ -13,6 +13,18 @@
 2. `login` mutation: verify credentials, return JWT.
 3. Client stores token (httpOnly cookie recommended for production; memory/localStorage acceptable for v1 dev).
 
+### Login rate limiting
+
+Brute-force protection on the **`login`** mutation only:
+
+| Limit | Value |
+|-------|--------|
+| Max attempts | **5 per minute** |
+| Scope | Per client (IP), using the request as seen by Nest after the NGINX gateway |
+| Implementation | `@nestjs/throttler` on `AuthResolver.login` ([P8-T09](./TASKS.md)) |
+
+When exceeded, respond with GraphQL error / HTTP **429** (throttler default). **`register`** is not covered by this limit in v1 (can add separately if abuse appears). Ensure NGINX forwards `X-Forwarded-For` so per-IP limits work behind the gateway ([DEPLOYMENT.md](./DEPLOYMENT.md)).
+
 ## JWT payload (minimum)
 
 ```json
@@ -48,8 +60,8 @@ Sign with `JWT_SECRET` from environment. Set expiration (e.g. 1h access).
 ## Security checklist
 
 - Password minimum length and complexity in shared schema
-- Rate-limit login (Nest throttler, Phase 2)
+- Login rate limit: **5 attempts per minute** (`@nestjs/throttler`)
 - Never return `password_hash` in GraphQL
-- Use HTTPS in production; secure cookies with `SameSite` and `Secure`
+- Use HTTPS in production (TLS at NGINX); secure cookies with `SameSite` and `Secure`
 
 Reference: [NestJS authentication](https://docs.nestjs.com/security/authentication.md).

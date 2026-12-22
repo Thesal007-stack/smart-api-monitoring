@@ -1,6 +1,15 @@
 # GraphQL API
 
-Served from NestJS (`@nestjs/graphql` + Apollo) at **`/api/graphql`** (Nest global prefix `api`). The Next.js app proxies `/api/*` to the API in development (see `apps/web/next.config.ts`).
+Served from NestJS (`@nestjs/graphql` + Apollo) at **`/api/graphql`** (Nest global prefix `api`).
+
+**Routing (Smart API):**
+
+| Environment | How `/api/graphql` reaches NestJS |
+|-------------|-----------------------------------|
+| Production / prod-like | **NGINX** API gateway: public `/api/*` → `apps/api` ([ARCHITECTURE.md](./ARCHITECTURE.md), [DEPLOYMENT.md](./DEPLOYMENT.md)) |
+| Local dev | Next.js **rewrites** `/api/*` to `API_URL` (`apps/web/next.config.ts`) |
+
+The browser always uses a same-origin relative URL (`/api/graphql`) from Apollo Client.
 
 Convention: **mutations** for writes, **queries** for reads, **subscriptions** in Phase 2.
 

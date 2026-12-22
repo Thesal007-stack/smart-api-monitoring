@@ -13,7 +13,12 @@ export const httpMethodSchema = z.enum([
 ]);
 
 export const SERVICE_INTERVAL_SECONDS_DEFAULT = 60;
+export const SERVICE_INTERVAL_SECONDS_MIN = 10;
+export const SERVICE_INTERVAL_SECONDS_MAX = 86_400;
+
 export const SERVICE_TIMEOUT_MS_DEFAULT = 10_000;
+export const SERVICE_TIMEOUT_MS_MIN = 1_000;
+export const SERVICE_TIMEOUT_MS_MAX = 120_000;
 
 const headersSchema = z.record(z.string(), z.string());
 
@@ -23,19 +28,40 @@ const serviceNameSchema = z
   .min(1, "Name is required")
   .max(200, "Name must be at most 200 characters");
 
-const serviceUrlSchema = z.string().trim().min(1, "URL is required");
+function isHttpOrHttpsUrl(value: string): boolean {
+  try {
+    const protocol = new URL(value).protocol;
+    return protocol === "http:" || protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
+const serviceUrlSchema = z
+  .string()
+  .trim()
+  .min(1, "URL is required")
+  .refine(isHttpOrHttpsUrl, "URL must be a valid http or https URL");
 
 const serviceBodySchema = z.string().max(1_000_000);
 
 const intervalSecondsSchema = z
   .number()
   .int()
-  .positive("Interval must be a positive number of seconds");
+  .min(
+    SERVICE_INTERVAL_SECONDS_MIN,
+    `Interval must be at least ${SERVICE_INTERVAL_SECONDS_MIN} seconds`,
+  )
+  .max(
+    SERVICE_INTERVAL_SECONDS_MAX,
+    `Interval must be at most ${SERVICE_INTERVAL_SECONDS_MAX} seconds`,
+  );
 
 const timeoutMsSchema = z
   .number()
   .int()
-  .positive("Timeout must be a positive number of milliseconds");
+  .min(SERVICE_TIMEOUT_MS_MIN, `Timeout must be at least ${SERVICE_TIMEOUT_MS_MIN} ms`)
+  .max(SERVICE_TIMEOUT_MS_MAX, `Timeout must be at most ${SERVICE_TIMEOUT_MS_MAX} ms`);
 
 type ProbeShape = {
   type: ServiceType;
@@ -55,6 +81,20 @@ function assertProbeFields(data: ProbeShape, ctx: z.RefinementCtx): void {
   }
 }
 
+function assertTimeoutWithinInterval(
+  intervalSeconds: number,
+  timeoutMs: number,
+  ctx: z.RefinementCtx,
+): void {
+  if (timeoutMs > intervalSeconds * 1000) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["timeoutMs"],
+      message: "Timeout must not exceed the check interval",
+    });
+  }
+}
+
 const createServiceFields = {
   name: serviceNameSchema,
   type: serviceTypeSchema,
@@ -70,7 +110,10 @@ const createServiceFields = {
 
 export const createServiceSchema = z
   .object(createServiceFields)
-  .superRefine((data, ctx) => assertProbeFields(data, ctx));
+  .superRefine((data, ctx) => {
+    assertProbeFields(data, ctx);
+    assertTimeoutWithinInterval(data.intervalSeconds, data.timeoutMs, ctx);
+  });
 
 export const updateServiceSchema = z
   .object({
@@ -96,13 +139,18 @@ export const updateServiceSchema = z
         { type: ServiceType.GRAPHQL, graphqlQuery: data.graphqlQuery },
         ctx,
       );
-      return;
-    }
-    if (data.graphqlQuery !== undefined) {
+    } else if (data.graphqlQuery !== undefined) {
       assertProbeFields(
         { type: ServiceType.GRAPHQL, graphqlQuery: data.graphqlQuery },
         ctx,
       );
+    }
+
+    if (
+      data.intervalSeconds !== undefined &&
+      data.timeoutMs !== undefined
+    ) {
+      assertTimeoutWithinInterval(data.intervalSeconds, data.timeoutMs, ctx);
     }
   });
 

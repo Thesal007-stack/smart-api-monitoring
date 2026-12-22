@@ -107,10 +107,10 @@ Actionable implementation tasks for the Smart API Monitoring Platform. Phases ma
 | ID | Task | Deps | SRS | Est. |
 |----|------|------|-----|------|
 | P3-T01 | `createServiceSchema`, `updateServiceSchema` in contracts | P2-T01 | SVC-1, SVC-2 | 2h ✅ |
-| P3-T02 | `ServicesRepository` + `ServicesService` (ownership rules); no GraphQL in service | P1-T09, P2-T06 | SVC-1–3 | 3h |
-| P3-T03 | `ServicesResolver`: mutations `createService`, `updateService`, `deleteService` | P3-T02 | SVC-1–3 | 3h |
-| P3-T04 | GraphQL `services` list and `service(id)` | P3-T03 | SVC-1 | 2h |
-| P3-T05 | Validation: URL format, interval ≥ 10s, timeout bounds | P3-T01 | SVC-4, SVC-5 | 1.5h |
+| P3-T02 | `ServicesRepository` + `ServicesService` (ownership rules); no GraphQL in service | P1-T09, P2-T06 | SVC-1–3 | 3h ✅ |
+| P3-T03 | `ServicesResolver`: mutations `createService`, `updateService`, `deleteService` | P3-T02 | SVC-1–3 | 3h ✅ |
+| P3-T04 | GraphQL `services` list and `service(id)` | P3-T03 | SVC-1 | 2h ✅ |
+| P3-T05 | Validation: URL format, interval ≥ 10s, timeout bounds | P3-T01 | SVC-4, SVC-5 | 1.5h ✅ |
 
 ### 3.2 UI
 
@@ -213,9 +213,9 @@ Actionable implementation tasks for the Smart API Monitoring Platform. Phases ma
 | P8-T04 | E2E: create service → run check → result in DB | P4-T09 | NFR-5 | 4h |
 | P8-T05 | Dockerfile for `apps/api` (multi-stage) | — | — | 3h |
 | P8-T06 | Dockerfile for `apps/web` (standalone Next output) | — | — | 3h |
-| P8-T07 | Extend `docker-compose` for api + web (prod-like local) | P8-T05, P8-T06 | — | 3h |
+| P8-T07 | Extend `docker-compose` for api + web + **NGINX** gateway (prod-like local) | P8-T05, P8-T06 | NFR-6 | 3h |
 | P8-T08 | GitHub Actions: install, build contracts, build, test | P8-T03 | — | 3h ✅ |
-| P8-T09 | Rate-limit login (`@nestjs/throttler`) | P2-T07 | — | 2h |
+| P8-T09 | Login rate limit: **5 attempts/minute** (`@nestjs/throttler` on `login`) | P2-T07 | NFR-7 | 2h |
 | P8-T10 | Security pass: CORS, helmet, review SSRF and secrets | P4-T13 | NFR-1, NFR-2 | 3h |
 
 ---

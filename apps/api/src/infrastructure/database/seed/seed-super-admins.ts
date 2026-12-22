@@ -26,18 +26,17 @@ async function seedSuperAdmins(): Promise<void> {
   try {
     for (const email of SUPER_ADMIN_SEED_EMAILS) {
       const existing = await users.findOne({ where: { email } });
+      const passwordHash = await bcrypt.hash(password, BCRYPT_ROUNDS);
+
       if (existing) {
+        existing.passwordHash = passwordHash;
         if (existing.role !== UserRole.ADMIN) {
           existing.role = UserRole.ADMIN;
-          await users.save(existing);
-          console.log(`Promoted to ADMIN: ${email}`);
-        } else {
-          console.log(`Already ADMIN: ${email}`);
         }
+        await users.save(existing);
+        console.log(`Updated ADMIN password: ${email}`);
         continue;
       }
-
-      const passwordHash = await bcrypt.hash(password, BCRYPT_ROUNDS);
       await users.save(
         users.create({
           email,

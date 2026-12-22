@@ -16,6 +16,7 @@ export class UsersRepository {
   }
 
   findByEmail(email: string): Promise<User | null> {
-    return this.repo.findOne({ where: { email } });
+    const normalized = email.trim().toLowerCase();
+    return this.repo.findOne({ where: { email: normalized } });
   }
 }
