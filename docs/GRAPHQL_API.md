@@ -104,6 +104,7 @@ query Dashboard {
 | `createService(input)` | Yes | Register endpoint |
 | `updateService(id, input)` | Yes | Update configuration |
 | `deleteService(id)` | Yes | Remove service |
+| `runCheckNow(serviceId)` | Yes | Run one probe immediately; returns `MonitoringResult` |
 
 `CreateServiceInput` aligns with `@acme/contracts` Zod schemas shared between API validation and client forms.
 

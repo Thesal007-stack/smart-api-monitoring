@@ -26,4 +26,11 @@ export class ServicesRepository {
       where: { id, user: { id: userId } },
     });
   }
+
+  findAllActive(): Promise<MonitoredService[]> {
+    return this.repo.find({
+      where: { isActive: true },
+      order: { createdAt: 'ASC' },
+    });
+  }
 }

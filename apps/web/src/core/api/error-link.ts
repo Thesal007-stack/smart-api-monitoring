@@ -1,5 +1,7 @@
 import { ErrorLink } from "@apollo/client/link/error";
 import { CombinedGraphQLErrors } from "@apollo/client/errors";
+import { clearAccessToken, getAccessToken } from "@/core/auth/auth-token";
+import { isSessionAuthGraphqlMessage } from "@/core/auth/session-auth-error";
 
 export type GraphqlErrorHandler = (message: string, extensions?: Record<string, unknown>) => void;
 
@@ -18,8 +20,18 @@ export function createErrorLink(): ErrorLink {
   return new ErrorLink(({ error }) => {
     if (CombinedGraphQLErrors.is(error)) {
       for (const gqlError of error.errors) {
+        const message = gqlError.message;
+        const extensions = gqlError.extensions as Record<string, unknown> | undefined;
+
+        if (isSessionAuthGraphqlMessage(message)) {
+          if (getAccessToken()) {
+            clearAccessToken();
+          }
+          continue;
+        }
+
         const notify = onGraphqlError ?? defaultNotify;
-        notify(gqlError.message, gqlError.extensions as Record<string, unknown> | undefined);
+        notify(message, extensions);
       }
       return;
     }

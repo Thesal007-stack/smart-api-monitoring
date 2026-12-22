@@ -33,6 +33,12 @@ let ServicesRepository = class ServicesRepository {
             where: { id, user: { id: userId } },
         });
     }
+    findAllActive() {
+        return this.repo.find({
+            where: { isActive: true },
+            order: { createdAt: 'ASC' },
+        });
+    }
 };
 ServicesRepository = __decorate([
     Injectable(),

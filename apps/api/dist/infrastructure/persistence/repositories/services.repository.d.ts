@@ -6,4 +6,5 @@ export declare class ServicesRepository {
     get repository(): Repository<MonitoredService>;
     findAllByUserId(userId: string): Promise<MonitoredService[]>;
     findByIdAndUserId(id: string, userId: string): Promise<MonitoredService | null>;
+    findAllActive(): Promise<MonitoredService[]>;
 }

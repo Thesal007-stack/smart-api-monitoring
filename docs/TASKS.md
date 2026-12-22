@@ -130,15 +130,15 @@ Actionable implementation tasks for the Smart API Monitoring Platform. Phases ma
 
 | ID | Task | Deps | SRS | Est. |
 |----|------|------|-----|------|
-| P4-T01 | Install `@nestjs/schedule`, `axios` | — | MON-1 | 0.5h |
-| P4-T02 | `MonitoringModule` structure (`monitoring/`) | P3-T02 | — | 1h |
-| P4-T03 | `SsrfGuard` utility: block private IPs, non-http(s) | — | NFR-1 | 3h |
-| P4-T04 | `RestProbeService`: method, headers, timeout, timing | P4-T01, P4-T03 | MON-2, MON-4 | 3h |
-| P4-T05 | `GraphqlProbeService`: POST query, detect `errors[]` | P4-T04 | MON-3 | 2h |
-| P4-T06 | `ProbeService` facade by `Service.type` | P4-T05 | MON-2, MON-3 | 1h |
-| P4-T07 | `MonitoringResultsRepository` + `MonitoringService.runCheck` (application layer) | P4-T06, P1-T09 | MON-5 | 2h |
+| P4-T01 | Install `@nestjs/schedule`, `axios` | — | MON-1 | 0.5h ✅ |
+| P4-T02 | `MonitoringModule` structure (`monitoring/`) | P3-T02 | — | 1h ✅ |
+| P4-T03 | `SsrfGuard` utility: block private IPs, non-http(s) | — | NFR-1 | 3h ✅ |
+| P4-T04 | `RestProbeService`: method, headers, timeout, timing | P4-T01, P4-T03 | MON-2, MON-4 | 3h ✅ |
+| P4-T05 | `GraphqlProbeService`: POST query, detect `errors[]` | P4-T04 | MON-3 | 2h ✅ |
+| P4-T06 | `ProbeService` facade by `Service.type` | P4-T05 | MON-2, MON-3 | 1h ✅ |
+| P4-T07 | `MonitoringResultsRepository` + `MonitoringService.runCheck` (application layer) | P4-T06, P1-T09 | MON-5 | 2h ✅ |
 | P4-T08 | Scheduler: tick every N seconds; run due services | P4-T07 | MON-1 | 4h |
-| P4-T09 | Optional mutation `runCheckNow(serviceId)` | P4-T07 | — | 1h |
+| P4-T09 | Optional mutation `runCheckNow(serviceId)` | P4-T07 | — | 1h ✅ |
 
 ### 4.2 GraphQL read API for results
 

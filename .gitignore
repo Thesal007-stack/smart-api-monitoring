@@ -1,5 +1,6 @@
 .neon
 node_modules/
+*.tsbuildinfo
 .env.local
 
 # Secrets — never commit real env files (use *.env.example templates only)
