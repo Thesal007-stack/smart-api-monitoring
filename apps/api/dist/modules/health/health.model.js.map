@@ -1,0 +1,1 @@
+{"version":3,"file":"health.model.js","sourceRoot":"","sources":["../../../src/modules/health/health.model.ts"],"names":[],"mappings":";;;;;;;;;AAAA,OAAO,EAAE,KAAK,EAAE,UAAU,EAAE,MAAM,iBAAiB,CAAC;AAG7C,IAAM,MAAM,GAAZ,MAAM,MAAM;IAEjB,MAAM,CAAU;IAGhB,SAAS,CAAU;CACpB,CAAA;AAJC;IADC,KAAK,EAAE;;sCACQ;AAGhB;IADC,KAAK,EAAE;;yCACW;AALR,MAAM;IADlB,UAAU,EAAE;GACA,MAAM,CAMlB"}

@@ -1,0 +1,38 @@
+/** localStorage key for JWT access token (v1 dev; prefer httpOnly cookies in production). */
+export const ACCESS_TOKEN_STORAGE_KEY = "acme_access_token";
+
+export const AUTH_CHANGED_EVENT = "acme-auth-changed";
+
+function notifyAuthChanged(): void {
+  if (typeof window === "undefined") {
+    return;
+  }
+  window.dispatchEvent(new Event(AUTH_CHANGED_EVENT));
+}
+
+export function getAccessToken(): string | null {
+  if (typeof window === "undefined") {
+    return null;
+  }
+  return window.localStorage.getItem(ACCESS_TOKEN_STORAGE_KEY);
+}
+
+export function setAccessToken(token: string): void {
+  if (typeof window === "undefined") {
+    return;
+  }
+  window.localStorage.setItem(ACCESS_TOKEN_STORAGE_KEY, token);
+  notifyAuthChanged();
+}
+
+export function clearAccessToken(): void {
+  if (typeof window === "undefined") {
+    return;
+  }
+  window.localStorage.removeItem(ACCESS_TOKEN_STORAGE_KEY);
+  notifyAuthChanged();
+}
+
+export function hasAccessToken(): boolean {
+  return Boolean(getAccessToken());
+}

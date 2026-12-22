@@ -1,0 +1,125 @@
+# GraphQL API
+
+Served from NestJS (`@nestjs/graphql` + Apollo) at **`/api/graphql`** (Nest global prefix `api`). The Next.js app proxies `/api/*` to the API in development (see `apps/web/next.config.ts`).
+
+Convention: **mutations** for writes, **queries** for reads, **subscriptions** in Phase 2.
+
+## Authentication
+
+HTTP header:
+
+```
+Authorization: Bearer <access_token>
+```
+
+Unauthenticated: `register`, `login`. All other operations require a valid JWT unless noted.
+
+## Types (conceptual)
+
+```graphql
+enum ServiceType { REST GRAPHQL }
+enum UserRole { USER ADMIN }
+
+type User {
+  id: ID!
+  email: String!
+  role: UserRole!
+}
+
+type MonitoredService {
+  id: ID!
+  name: String!
+  type: ServiceType!
+  url: String!
+  intervalSeconds: Int!
+  timeoutMs: Int!
+  isActive: Boolean!
+  latestResult: MonitoringResult
+  uptime24h: Float
+}
+
+type MonitoringResult {
+  id: ID!
+  checkedAt: DateTime!
+  success: Boolean!
+  statusCode: Int
+  responseTimeMs: Int!
+  errorMessage: String
+}
+
+type DashboardSummary {
+  totalServices: Int!
+  healthyCount: Int!
+  unhealthyCount: Int!
+}
+```
+
+## Queries
+
+| Operation | Auth | Description |
+|-----------|------|-------------|
+| `me` | Yes | Current user |
+| `services` | Yes | List caller’s services |
+| `service(id)` | Yes | Single service + latest result |
+| `monitoringResults(serviceId, limit, cursor)` | Yes | History |
+| `dashboardSummary` | Yes | Aggregate counts |
+| `latencyStats(serviceId, period)` | Yes | avg, p95, p99 |
+
+Example:
+
+```graphql
+query Dashboard {
+  dashboardSummary {
+    totalServices
+    healthyCount
+    unhealthyCount
+  }
+  services {
+    id
+    name
+    latestResult {
+      success
+      responseTimeMs
+      checkedAt
+    }
+  }
+}
+```
+
+## Mutations
+
+| Operation | Auth | Description |
+|-----------|------|-------------|
+| `register(email, password)` | No | Create user; returns tokens |
+| `login(email, password)` | No | Returns access token |
+| `createService(input)` | Yes | Register endpoint |
+| `updateService(id, input)` | Yes | Update configuration |
+| `deleteService(id)` | Yes | Remove service |
+
+`CreateServiceInput` aligns with `@acme/contracts` Zod schemas shared between API validation and client forms.
+
+## Subscriptions (Phase 2)
+
+| Subscription | Description |
+|--------------|-------------|
+| `serviceStatusUpdated(serviceId?)` | Emitted after each check |
+| `incidentUpdated` | Incident opened or resolved |
+
+## Errors
+
+Use standard GraphQL errors with extensions:
+
+```json
+{
+  "message": "Validation failed",
+  "extensions": { "code": "BAD_USER_INPUT", "field": "url" }
+}
+```
+
+## Code organization
+
+- Schema: code-first (`apps/api/src/graphql`) or schema-first `.graphql` files
+- Resolvers delegate to `ServicesService`, `MonitoringService`
+- DTO validation: Zod / Standard Schema on REST-adjacent inputs; GraphQL args validated in resolvers or pipes
+
+Official references: [NestJS GraphQL](https://docs.nestjs.com/graphql/quick-start), [Apollo Server](https://www.apollographql.com/docs/apollo-server/).
