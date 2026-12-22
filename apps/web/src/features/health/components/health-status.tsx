@@ -6,16 +6,12 @@ export function HealthStatus() {
   const { data, loading, error } = useHealth();
 
   if (loading) {
-    return (
-      <p className="text-zinc-600 dark:text-zinc-400" role="status">
-        Checking API health…
-      </p>
-    );
+    return <p className="acme-status-muted" role="status">Checking API health…</p>;
   }
 
   if (error) {
     return (
-      <p className="text-red-600 dark:text-red-400" role="alert">
+      <p className="acme-callout-error" role="alert">
         GraphQL error: {error.message}
       </p>
     );
@@ -23,22 +19,24 @@ export function HealthStatus() {
 
   const health = data?.health;
   if (!health) {
-    return (
-      <p className="text-zinc-600 dark:text-zinc-400">No health data returned.</p>
-    );
+    return <p className="acme-status-muted">No health data returned.</p>;
   }
 
+  const ok = health.status.toLowerCase() === "ok";
+
   return (
-    <dl className="grid gap-2 rounded-lg border border-zinc-200 bg-zinc-50 p-4 font-mono text-sm dark:border-zinc-800 dark:bg-zinc-950">
-      <div className="flex justify-between gap-4">
-        <dt className="text-zinc-500">status</dt>
-        <dd className="font-semibold text-emerald-600 dark:text-emerald-400">
-          {health.status}
+    <dl className="acme-card grid gap-3 p-4 font-mono text-sm">
+      <div className="flex items-center justify-between gap-4">
+        <dt className="text-acme-muted">status</dt>
+        <dd>
+          <span className={ok ? "acme-badge acme-badge--ok" : "acme-badge acme-badge--muted"}>
+            {health.status}
+          </span>
         </dd>
       </div>
-      <div className="flex justify-between gap-4">
-        <dt className="text-zinc-500">timestamp</dt>
-        <dd className="text-zinc-900 dark:text-zinc-100">{health.timestamp}</dd>
+      <div className="flex justify-between gap-4 border-t border-[var(--acme-surface-border)] pt-3">
+        <dt className="text-acme-muted">timestamp</dt>
+        <dd className="text-foreground/90">{health.timestamp}</dd>
       </div>
     </dl>
   );

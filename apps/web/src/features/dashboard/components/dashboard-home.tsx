@@ -1,55 +1,107 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import { clearAccessToken } from "@/core/auth/auth-token";
+import { DashboardPageHeader } from "@/features/dashboard/components/dashboard-page-header";
+import { HealthStatus } from "@/features/health/components/health-status";
 import { useMe } from "@/features/auth/hooks/use-me";
+import { useServices } from "@/features/services/hooks/use-services";
 import { apolloErrorMessage } from "@/shared/lib/form-errors";
 
 export function DashboardHome() {
   const router = useRouter();
-  const { data, loading, error } = useMe();
+  const { data: meData, loading: meLoading, error: meError } = useMe();
+  const { data: servicesData, loading: servicesLoading } = useServices();
 
   useEffect(() => {
-    if (!error) {
+    if (!meError) {
       return;
     }
-    const message = error.message.toLowerCase();
+    const message = meError.message.toLowerCase();
     if (message.includes("unauthorized") || message.includes("unauthenticated")) {
       clearAccessToken();
       router.replace("/login?redirect=%2Fdashboard");
     }
-  }, [error, router]);
+  }, [meError, router]);
 
-  if (loading) {
+  const stats = useMemo(() => {
+    const services = servicesData?.services ?? [];
+    const active = services.filter((s) => s.isActive).length;
+    return { total: services.length, active, paused: services.length - active };
+  }, [servicesData]);
+
+  if (meLoading) {
+    return <p className="acme-status-muted" role="status">Loading your account…</p>;
+  }
+
+  if (meError) {
     return (
-      <p className="text-zinc-600 dark:text-zinc-400" role="status">
-        Loading your account…
+      <p className="acme-callout-error" role="alert">
+        {apolloErrorMessage(meError)}
       </p>
     );
   }
 
-  if (error) {
-    return (
-      <p className="text-red-600 dark:text-red-400" role="alert">
-        {apolloErrorMessage(error)}
-      </p>
-    );
-  }
-
-  const user = data?.me;
+  const user = meData?.me;
   if (!user) {
-    return <p className="text-zinc-600 dark:text-zinc-400">No user data returned.</p>;
+    return <p className="acme-status-muted">No user data returned.</p>;
   }
 
   return (
-    <div className="space-y-6">
-      <h1 className="text-2xl font-semibold tracking-tight text-black dark:text-zinc-50">Dashboard</h1>
-      <p className="text-zinc-600 dark:text-zinc-400">
-        Service monitoring views land here in Phase 5. You are signed in as{" "}
-        <span className="font-medium text-zinc-900 dark:text-zinc-100">{user.email}</span> (
-        {user.role}).
-      </p>
+    <div className="space-y-8">
+      <DashboardPageHeader
+        title="Overview"
+        description={`Signed in as ${user.email} · ${user.role}`}
+        action={
+          <Link href="/dashboard/services/new" className="acme-btn-primary acme-btn-primary--inline">
+            Register API
+          </Link>
+        }
+      />
+
+      <div className="acme-stat-grid">
+        <div className="acme-card acme-stat">
+          <p className="acme-stat__label">Services</p>
+          <p className="acme-stat__value">
+            {servicesLoading && !servicesData ? "—" : stats.total}
+          </p>
+        </div>
+        <div className="acme-card acme-stat">
+          <p className="acme-stat__label">Active probes</p>
+          <p className="acme-stat__value text-[var(--acme-ok)]">
+            {servicesLoading && !servicesData ? "—" : stats.active}
+          </p>
+        </div>
+        <div className="acme-card acme-stat">
+          <p className="acme-stat__label">Paused</p>
+          <p className="acme-stat__value text-acme-muted">
+            {servicesLoading && !servicesData ? "—" : stats.paused}
+          </p>
+        </div>
+      </div>
+
+      <section className="space-y-3">
+        <h2 className="acme-section__title">Platform health</h2>
+        <HealthStatus />
+      </section>
+
+      <section className="acme-card p-5">
+        <h2 className="acme-section__title">Quick paths</h2>
+        <ul className="mt-4 space-y-2 text-sm">
+          <li>
+            <Link href="/dashboard/services" className="acme-link">
+              View all monitored endpoints →
+            </Link>
+          </li>
+          <li>
+            <Link href="/dashboard/services/new" className="acme-link">
+              Add a REST or GraphQL target →
+            </Link>
+          </li>
+        </ul>
+      </section>
     </div>
   );
 }

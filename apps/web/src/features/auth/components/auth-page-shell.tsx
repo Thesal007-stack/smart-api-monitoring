@@ -15,26 +15,22 @@ export function AuthPageShell({
   children,
 }: AuthPageShellProps) {
   return (
-    <div className="flex flex-1 flex-col items-center justify-center bg-zinc-50 px-6 py-16 font-sans dark:bg-black">
-      <main className="w-full max-w-md space-y-8">
-        <div className="space-y-2 text-center">
-          <p className="text-sm font-medium text-zinc-500 dark:text-zinc-400">
-            <Link href="/" className="hover:text-zinc-800 dark:hover:text-zinc-200">
-              Smart API Monitoring
+    <div className="acme-scene">
+      <div className="acme-scene__backdrop" aria-hidden />
+      <main className="acme-panel acme-stagger">
+        <header className="space-y-3 text-center">
+          <p className="acme-eyebrow">
+            <Link href="/" className="acme-link no-underline hover:underline">
+              Acme · API watch
             </Link>
           </p>
-          <h1 className="text-2xl font-semibold tracking-tight text-black dark:text-zinc-50">
-            {title}
-          </h1>
-          <p className="text-sm text-zinc-600 dark:text-zinc-400">{description}</p>
-        </div>
-        {children}
-        <p className="text-center text-sm text-zinc-600 dark:text-zinc-400">
+          <h1 className="acme-title">{title}</h1>
+          <p className="text-sm leading-relaxed text-acme-muted">{description}</p>
+        </header>
+        <div className="mt-8">{children}</div>
+        <p className="mt-8 text-center text-sm text-acme-muted">
           {alternate.prompt}{" "}
-          <Link
-            href={alternate.href}
-            className="font-medium text-zinc-900 underline-offset-4 hover:underline dark:text-zinc-100"
-          >
+          <Link href={alternate.href} className="acme-link">
             {alternate.label}
           </Link>
         </p>

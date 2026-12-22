@@ -56,7 +56,7 @@ Start stack:
 npm run dev
 ```
 
-- Web: default Next.js port (3000)
+- Web: `http://localhost:8080`
 - API: `http://localhost:3001/api`
 
 ### Sign-in with Neon (dev)
@@ -87,7 +87,7 @@ Illustrative server block — adjust hostnames and upstream ports for your envir
 
 ```nginx
 upstream smart_api_web {
-  server web:3000;
+  server web:8080;
 }
 
 upstream smart_api_nest {

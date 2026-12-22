@@ -1,0 +1,49 @@
+query ServicesList {
+  services {
+    id
+    name
+    type
+    url
+    isActive
+  }
+}
+
+mutation CreateService($input: CreateServiceInput!) {
+  createService(input: $input) {
+    id
+    name
+    type
+    url
+    isActive
+  }
+}
+
+query ServiceDetail($id: ID!) {
+  service(id: $id) {
+    id
+    name
+    type
+    url
+    method
+    headersJson
+    body
+    graphqlQuery
+    intervalSeconds
+    timeoutMs
+    isActive
+  }
+}
+
+mutation UpdateService($id: ID!, $input: UpdateServiceInput!) {
+  updateService(id: $id, input: $input) {
+    id
+    name
+    type
+    url
+    isActive
+  }
+}
+
+mutation DeleteService($id: ID!) {
+  deleteService(id: $id)
+}

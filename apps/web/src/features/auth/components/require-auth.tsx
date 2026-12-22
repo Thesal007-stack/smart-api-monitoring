@@ -36,7 +36,7 @@ export function RequireAuth({ children }: RequireAuthProps) {
   if (status !== "allowed") {
     return (
       <div className="flex flex-1 items-center justify-center px-6 py-16">
-        <p className="text-sm text-zinc-600 dark:text-zinc-400" role="status">
+        <p className="acme-status-muted text-sm" role="status">
           {status === "checking" ? "Checking session…" : "Redirecting to sign in…"}
         </p>
       </div>
