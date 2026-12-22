@@ -1,0 +1,10 @@
+# .cursorignore
+.env*
+*.pem
+*.key
+**/service-account*.json
+**/firebase-adminsdk*.json
+config/secrets.*
+**/.aws/
+.npmrc
+terraform.tfstate*

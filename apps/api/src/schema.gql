@@ -1,0 +1,13 @@
+# ------------------------------------------------------
+# THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
+# ------------------------------------------------------
+
+type Health {
+  status: String!
+  timestamp: String!
+}
+
+type Query {
+  """API liveness check"""
+  health: Health!
+}
