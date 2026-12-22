@@ -38,6 +38,9 @@ jobs:
       - name: Build API
         run: npm run build -w api
 
+      - name: GraphQL codegen (web)
+        run: npm run codegen -w web
+
       - name: Build web
         run: npm run build -w web
 

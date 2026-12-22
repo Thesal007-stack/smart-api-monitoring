@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import { AppApolloProvider } from "@/components/apollo-provider";
-import { SiteHeader } from "@/components/site-header";
+import { AppApolloProvider } from "@/core/providers/apollo-provider";
+import { SiteHeader } from "@/features/layout/components/site-header";
 import "./globals.css";
 
 const geistSans = Geist({

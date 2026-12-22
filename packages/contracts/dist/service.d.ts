@@ -11,7 +11,11 @@ export declare const httpMethodSchema: z.ZodEnum<{
     OPTIONS: "OPTIONS";
 }>;
 export declare const SERVICE_INTERVAL_SECONDS_DEFAULT = 60;
+export declare const SERVICE_INTERVAL_SECONDS_MIN = 10;
+export declare const SERVICE_INTERVAL_SECONDS_MAX = 86400;
 export declare const SERVICE_TIMEOUT_MS_DEFAULT = 10000;
+export declare const SERVICE_TIMEOUT_MS_MIN = 1000;
+export declare const SERVICE_TIMEOUT_MS_MAX = 120000;
 export declare const createServiceSchema: z.ZodObject<{
     name: z.ZodString;
     type: z.ZodEnum<{

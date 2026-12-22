@@ -5,6 +5,7 @@ node_modules/
 # Secrets — never commit real env files (use *.env.example templates only)
 .env
 .env.*
+.env.local
 **/.env
 !**/.env.example
 !**/.env.*.example

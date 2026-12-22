@@ -18,12 +18,21 @@ async function seedAdminUser(): Promise<void> {
   const app = await NestFactory.createApplicationContext(AppModule, { logger: false });
   try {
     const usersService = app.get(UsersService);
-    if (await usersService.findByEmail(email)) {
-      console.log(`Admin seed skipped: ${email} already exists.`);
+    const normalizedEmail = email.trim().toLowerCase();
+    const existing = await usersService.findByEmail(normalizedEmail);
+    if (existing) {
+      await usersService.setPassword(existing.id, password);
+      if (existing.role !== UserRole.ADMIN) {
+        await usersService.setRole(existing.id, UserRole.ADMIN);
+      }
+      console.log(`Updated admin password: ${normalizedEmail}`);
       return;
     }
-    await usersService.registerWithRole({ email, password }, UserRole.ADMIN);
-    console.log(`Seeded admin user: ${email}`);
+    await usersService.registerWithRole(
+      { email: normalizedEmail, password },
+      UserRole.ADMIN,
+    );
+    console.log(`Seeded admin user: ${normalizedEmail}`);
   } finally {
     await app.close();
   }

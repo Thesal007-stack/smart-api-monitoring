@@ -1,5 +1,5 @@
-import { AuthPageShell } from "@/components/auth-page-shell";
-import { RegisterForm } from "@/components/register-form";
+import { AuthPageShell } from "@/features/auth/components/auth-page-shell";
+import { RegisterForm } from "@/features/auth/components/register-form";
 
 export default function RegisterPage() {
   return (

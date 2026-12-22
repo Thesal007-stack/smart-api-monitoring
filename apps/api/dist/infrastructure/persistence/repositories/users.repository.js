@@ -23,7 +23,8 @@ let UsersRepository = class UsersRepository {
         return this.repo;
     }
     findByEmail(email) {
-        return this.repo.findOne({ where: { email } });
+        const normalized = email.trim().toLowerCase();
+        return this.repo.findOne({ where: { email: normalized } });
     }
 };
 UsersRepository = __decorate([

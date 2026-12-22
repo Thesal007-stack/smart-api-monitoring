@@ -67,6 +67,8 @@
 | NFR-3 | API p95/p99 computed from historical `monitoring_results` |
 | NFR-4 | Docker Compose for local PostgreSQL |
 | NFR-5 | Automated tests for critical paths (see [TESTING.md](./TESTING.md)) |
+| NFR-6 | **API gateway:** NGINX routes browser traffic — Next.js for `/`, NestJS for `/api/*` (including GraphQL) |
+| NFR-7 | **Login rate limit:** at most **5** `login` attempts per minute per client IP |
 
 ## Technology stack
 

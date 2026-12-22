@@ -4,7 +4,7 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
     else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
     return c > 3 && r && Object.defineProperty(target, key, r), r;
 };
-import { Module } from '@nestjs/common';
+import { forwardRef, Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AuthModule } from '../auth/auth.module.js';
 import { User } from '../../domain/entities/user.entity.js';
@@ -15,7 +15,7 @@ let UsersModule = class UsersModule {
 };
 UsersModule = __decorate([
     Module({
-        imports: [TypeOrmModule.forFeature([User]), AuthModule],
+        imports: [TypeOrmModule.forFeature([User]), forwardRef(() => AuthModule)],
         providers: [UsersRepository, UsersService, UsersResolver],
         exports: [UsersService],
     })

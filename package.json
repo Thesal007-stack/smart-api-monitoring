@@ -13,7 +13,7 @@
     "dev:api": "npm run start:dev -w api",
     "dev:web": "npm run dev -w web",
     "dev:contracts": "npm run dev -w @acme/contracts",
-    "test": "npm test -w api",
+    "test": "npm test -w @acme/contracts && npm test -w api",
     "lint": "npm run lint -w api && npm run lint -w web",
     "ci": "npm run build:contracts && npm run build -w api && npm run build -w web && npm test && npm run lint"
   },

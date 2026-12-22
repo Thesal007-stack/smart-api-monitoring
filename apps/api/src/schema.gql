@@ -2,12 +2,103 @@
 # THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
 # ------------------------------------------------------
 
+type AuthPayload {
+  accessToken: String!
+  user: User!
+}
+
+input CreateServiceInput {
+  body: String
+  graphqlQuery: String
+
+  """JSON string map of header names to values"""
+  headersJson: String
+  intervalSeconds: Int
+  isActive: Boolean
+  method: String
+  name: String!
+  timeoutMs: Int
+  type: ServiceType!
+  url: String!
+}
+
 type Health {
   status: String!
   timestamp: String!
 }
 
+type MonitoredService {
+  body: String
+  graphqlQuery: String
+
+  """JSON object of request header names to values"""
+  headersJson: String
+  id: ID!
+  intervalSeconds: Int!
+  isActive: Boolean!
+  method: String!
+  name: String!
+  timeoutMs: Int!
+  type: ServiceType!
+  url: String!
+}
+
+type Mutation {
+  """Register a monitored API endpoint"""
+  createService(input: CreateServiceInput!): MonitoredService!
+
+  """Remove a monitored service"""
+  deleteService(id: ID!): Boolean!
+
+  """Verify credentials and receive an access token"""
+  login(email: String!, password: String!): AuthPayload!
+
+  """Create an account and receive an access token"""
+  register(email: String!, password: String!): AuthPayload!
+
+  """Update monitored service configuration"""
+  updateService(id: ID!, input: UpdateServiceInput!): MonitoredService!
+}
+
 type Query {
   """API liveness check"""
   health: Health!
+
+  """Current authenticated user"""
+  me: User!
+
+  """Single monitored service owned by the caller"""
+  service(id: ID!): MonitoredService!
+
+  """List the caller's monitored services"""
+  services: [MonitoredService!]!
+}
+
+enum ServiceType {
+  GRAPHQL
+  REST
+}
+
+input UpdateServiceInput {
+  body: String
+  graphqlQuery: String
+  headersJson: String
+  intervalSeconds: Int
+  isActive: Boolean
+  method: String
+  name: String
+  timeoutMs: Int
+  type: ServiceType
+  url: String
+}
+
+type User {
+  email: String!
+  id: ID!
+  role: UserRole!
+}
+
+enum UserRole {
+  ADMIN
+  USER
 }

@@ -12,6 +12,7 @@ import { DatabaseModule } from './infrastructure/database/database.module.js';
 import { GraphqlModule } from './graphql/graphql.module.js';
 import { HealthModule } from './modules/health/health.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
+import { ServicesModule } from './modules/services/services.module.js';
 import { UsersModule } from './modules/users/users.module.js';
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 let AppModule = class AppModule {
@@ -23,6 +24,7 @@ AppModule = __decorate([
             GraphqlModule,
             HealthModule,
             UsersModule,
+            ServicesModule,
             AuthModule,
             ObserveModule.forRoot({
                 appKey: process.env.OBSERVE_APP_KEY ?? 'YOUR_APP_KEY',
