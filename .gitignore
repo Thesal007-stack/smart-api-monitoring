@@ -1,3 +1,10 @@
 .neon
 node_modules/
 .env.local
+
+# Secrets — never commit real env files (use *.env.example templates only)
+.env
+.env.*
+**/.env
+!**/.env.example
+!**/.env.*.example
