@@ -3,7 +3,18 @@ import { MonitoringResult } from '../../domain/entities/monitoring-result.entity
 import { MonitoringResultsRepository } from '../../infrastructure/persistence/repositories/monitoring-results.repository.js';
 import { ServicesService } from '../services/services.service.js';
 import { isMonitoringCheckDue } from './monitoring-due.util.js';
+import {
+  decodeMonitoringResultsCursor,
+  encodeMonitoringResultsCursor,
+} from '../../shared/monitoring-results-cursor.js';
+import { computeLatencyStats, computeUptimePercent } from '../../shared/monitoring-stats.js';
 import { ProbeService } from './probe.service.js';
+import { StatsPeriod, statsPeriodToDurationMs } from './stats-period.enum.js';
+
+const DEFAULT_RESULTS_PAGE_SIZE = 20;
+const MAX_RESULTS_PAGE_SIZE = 100;
+const MS_PER_HOUR = 60 * 60 * 1000;
+const UPTIME_24H_MS = 24 * MS_PER_HOUR;
 
 /** Orchestrates checks and persistence (P4-T07). */
 @Injectable()
@@ -43,5 +54,44 @@ export class MonitoringService {
     }
 
     return executed;
+  }
+
+  /** Newest-first probe history with cursor pagination (P4-T11). */
+  async listResults(
+    serviceId: string,
+    limit = DEFAULT_RESULTS_PAGE_SIZE,
+    cursor: string | null = null,
+  ): Promise<{ items: MonitoringResult[]; nextCursor: string | null }> {
+    const pageSize = Math.min(Math.max(limit, 1), MAX_RESULTS_PAGE_SIZE);
+    const after = cursor ? decodeMonitoringResultsCursor(cursor) : null;
+    const { items, hasNextPage } = await this.monitoringResultsRepository.findHistoryPage(
+      serviceId,
+      pageSize,
+      after,
+    );
+
+    const last = items.at(-1);
+    const nextCursor =
+      hasNextPage && last
+        ? encodeMonitoringResultsCursor({ checkedAt: last.checkedAt, id: last.id })
+        : null;
+
+    return { items, nextCursor };
+  }
+
+  async getUptime24h(serviceId: string, now = new Date()): Promise<number | null> {
+    const since = new Date(now.getTime() - UPTIME_24H_MS);
+    const counts = await this.monitoringResultsRepository.countChecksInWindow(serviceId, since);
+    return computeUptimePercent(counts.successful, counts.total);
+  }
+
+  async getLatencyStats(serviceId: string, period: StatsPeriod, now = new Date()) {
+    const since = new Date(now.getTime() - statsPeriodToDurationMs(period));
+    const responseTimesMs =
+      await this.monitoringResultsRepository.findSuccessfulResponseTimesInWindow(
+        serviceId,
+        since,
+      );
+    return { period, ...computeLatencyStats(responseTimesMs) };
   }
 }

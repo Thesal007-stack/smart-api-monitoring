@@ -1,7 +1,8 @@
 import { BadRequestException } from '@nestjs/common';
-import { Field, ID, InputType, Int, ObjectType, registerEnumType } from '@nestjs/graphql';
+import { Field, Float, ID, InputType, Int, ObjectType, registerEnumType } from '@nestjs/graphql';
 import { ServiceType } from '../../domain/entities/service-type.enum.js';
 import { MonitoredService } from '../../domain/entities/service.entity.js';
+import { MonitoringResultObject } from '../monitoring/monitoring.model.js';
 
 registerEnumType(ServiceType, { name: 'ServiceType' });
 
@@ -42,6 +43,18 @@ export class MonitoredServiceObject {
 
   @Field()
   isActive!: boolean;
+
+  @Field(() => MonitoringResultObject, {
+    nullable: true,
+    description: 'Most recent health check result',
+  })
+  latestResult?: MonitoringResultObject | null;
+
+  @Field(() => Float, {
+    nullable: true,
+    description: 'Uptime percentage over the rolling last 24 hours',
+  })
+  uptime24h?: number | null;
 }
 
 @InputType()

@@ -8,8 +8,9 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 import { BadRequestException } from '@nestjs/common';
-import { Field, ID, InputType, Int, ObjectType, registerEnumType } from '@nestjs/graphql';
+import { Field, Float, ID, InputType, Int, ObjectType, registerEnumType } from '@nestjs/graphql';
 import { ServiceType } from '../../domain/entities/service-type.enum.js';
+import { MonitoringResultObject } from '../monitoring/monitoring.model.js';
 registerEnumType(ServiceType, { name: 'ServiceType' });
 let MonitoredServiceObject = class MonitoredServiceObject {
     id;
@@ -23,6 +24,8 @@ let MonitoredServiceObject = class MonitoredServiceObject {
     intervalSeconds;
     timeoutMs;
     isActive;
+    latestResult;
+    uptime24h;
 };
 __decorate([
     Field(() => ID),
@@ -71,6 +74,20 @@ __decorate([
     Field(),
     __metadata("design:type", Boolean)
 ], MonitoredServiceObject.prototype, "isActive", void 0);
+__decorate([
+    Field(() => MonitoringResultObject, {
+        nullable: true,
+        description: 'Most recent health check result',
+    }),
+    __metadata("design:type", Object)
+], MonitoredServiceObject.prototype, "latestResult", void 0);
+__decorate([
+    Field(() => Float, {
+        nullable: true,
+        description: 'Uptime percentage over the rolling last 24 hours',
+    }),
+    __metadata("design:type", Object)
+], MonitoredServiceObject.prototype, "uptime24h", void 0);
 MonitoredServiceObject = __decorate([
     ObjectType('MonitoredService')
 ], MonitoredServiceObject);

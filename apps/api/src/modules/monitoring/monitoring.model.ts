@@ -1,5 +1,6 @@
-import { Field, ID, Int, ObjectType } from '@nestjs/graphql';
+import { Field, Float, ID, Int, ObjectType } from '@nestjs/graphql';
 import { MonitoringResult } from '../../domain/entities/monitoring-result.entity.js';
+import { StatsPeriod } from './stats-period.enum.js';
 
 @ObjectType('MonitoringResult')
 export class MonitoringResultObject {
@@ -20,6 +21,36 @@ export class MonitoringResultObject {
 
   @Field(() => String, { nullable: true })
   errorMessage!: string | null;
+}
+
+@ObjectType('MonitoringResultsPage')
+export class MonitoringResultsPageObject {
+  @Field(() => [MonitoringResultObject])
+  items!: MonitoringResultObject[];
+
+  @Field(() => String, {
+    nullable: true,
+    description: 'Opaque cursor; pass as `cursor` to load the next page',
+  })
+  nextCursor!: string | null;
+}
+
+@ObjectType('LatencyStats')
+export class LatencyStatsObject {
+  @Field(() => StatsPeriod)
+  period!: StatsPeriod;
+
+  @Field(() => Int)
+  sampleCount!: number;
+
+  @Field(() => Float, { nullable: true, description: 'Mean response time of successful checks' })
+  averageMs!: number | null;
+
+  @Field(() => Int, { nullable: true })
+  p95Ms!: number | null;
+
+  @Field(() => Int, { nullable: true })
+  p99Ms!: number | null;
 }
 
 export function toMonitoringResultObject(entity: MonitoringResult): MonitoringResultObject {

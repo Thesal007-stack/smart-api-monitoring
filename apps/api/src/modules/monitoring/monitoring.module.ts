@@ -6,6 +6,9 @@ import { MonitoringResultsRepository } from '../../infrastructure/persistence/re
 import { AuthModule } from '../auth/auth.module.js';
 import { ServicesModule } from '../services/services.module.js';
 import { GraphqlProbeService } from './graphql-probe.service.js';
+import { MonitoredServiceResolver } from './monitored-service.resolver.js';
+import { MonitoringLatestResultLoader } from './monitoring-latest-result.loader.js';
+import { MonitoringUptime24hLoader } from './monitoring-uptime24h.loader.js';
 import { MonitoringResolver } from './monitoring.resolver.js';
 import { MonitoringScheduler } from './monitoring.scheduler.js';
 import { MonitoringService } from './monitoring.service.js';
@@ -26,7 +29,10 @@ import { RestProbeService } from './rest-probe.service.js';
     ProbeService,
     MonitoringService,
     MonitoringScheduler,
+    MonitoringLatestResultLoader,
+    MonitoringUptime24hLoader,
     MonitoringResolver,
+    MonitoredServiceResolver,
   ],
   exports: [MonitoringService],
 })

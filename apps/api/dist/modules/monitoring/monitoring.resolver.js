@@ -11,13 +11,14 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
     return function (target, key) { decorator(target, key, paramIndex); }
 };
 import { UseGuards } from '@nestjs/common';
-import { Args, ID, Mutation, Resolver } from '@nestjs/graphql';
+import { Args, ID, Int, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { User } from '../../domain/entities/user.entity.js';
 import { CurrentUser } from '../auth/current-user.decorator.js';
 import { GqlAuthGuard } from '../auth/gql-auth.guard.js';
 import { ServicesService } from '../services/services.service.js';
-import { MonitoringResultObject, toMonitoringResultObject } from './monitoring.model.js';
+import { LatencyStatsObject, MonitoringResultObject, MonitoringResultsPageObject, toMonitoringResultObject, } from './monitoring.model.js';
 import { MonitoringService } from './monitoring.service.js';
+import { StatsPeriod } from './stats-period.enum.js';
 let MonitoringResolver = class MonitoringResolver {
     monitoringService;
     servicesService;
@@ -25,12 +26,49 @@ let MonitoringResolver = class MonitoringResolver {
         this.monitoringService = monitoringService;
         this.servicesService = servicesService;
     }
+    async monitoringResults(user, serviceId, limit, cursor) {
+        await this.servicesService.getForUser(serviceId, user.id);
+        const page = await this.monitoringService.listResults(serviceId, limit, cursor ?? null);
+        return {
+            items: page.items.map(toMonitoringResultObject),
+            nextCursor: page.nextCursor,
+        };
+    }
+    async latencyStats(user, serviceId, period) {
+        await this.servicesService.getForUser(serviceId, user.id);
+        return this.monitoringService.getLatencyStats(serviceId, period);
+    }
     async runCheckNow(user, serviceId) {
         await this.servicesService.getForUser(serviceId, user.id);
         const result = await this.monitoringService.runCheck(serviceId);
         return toMonitoringResultObject(result);
     }
 };
+__decorate([
+    UseGuards(GqlAuthGuard),
+    Query(() => MonitoringResultsPageObject, {
+        description: 'Paginated monitoring history for a service you own',
+    }),
+    __param(0, CurrentUser()),
+    __param(1, Args('serviceId', { type: () => ID })),
+    __param(2, Args('limit', { type: () => Int, nullable: true, defaultValue: 20 })),
+    __param(3, Args('cursor', { type: () => String, nullable: true })),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [User, String, Number, Object]),
+    __metadata("design:returntype", Promise)
+], MonitoringResolver.prototype, "monitoringResults", null);
+__decorate([
+    UseGuards(GqlAuthGuard),
+    Query(() => LatencyStatsObject, {
+        description: 'Response-time aggregates for successful checks in a rolling window',
+    }),
+    __param(0, CurrentUser()),
+    __param(1, Args('serviceId', { type: () => ID })),
+    __param(2, Args('period', { type: () => StatsPeriod, defaultValue: StatsPeriod.HOURS_24 })),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [User, String, String]),
+    __metadata("design:returntype", Promise)
+], MonitoringResolver.prototype, "latencyStats", null);
 __decorate([
     UseGuards(GqlAuthGuard),
     Mutation(() => MonitoringResultObject, {

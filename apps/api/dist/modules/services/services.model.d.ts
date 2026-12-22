@@ -1,5 +1,6 @@
 import { ServiceType } from '../../domain/entities/service-type.enum.js';
 import { MonitoredService } from '../../domain/entities/service.entity.js';
+import { MonitoringResultObject } from '../monitoring/monitoring.model.js';
 export declare class MonitoredServiceObject {
     id: string;
     name: string;
@@ -12,6 +13,8 @@ export declare class MonitoredServiceObject {
     intervalSeconds: number;
     timeoutMs: number;
     isActive: boolean;
+    latestResult?: MonitoringResultObject | null;
+    uptime24h?: number | null;
 }
 export declare class CreateServiceInput {
     name: string;

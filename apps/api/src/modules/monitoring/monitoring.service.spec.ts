@@ -5,8 +5,10 @@ import { MonitoringResult } from '../../domain/entities/monitoring-result.entity
 import { MonitoredService } from '../../domain/entities/service.entity.js';
 import { MonitoringResultsRepository } from '../../infrastructure/persistence/repositories/monitoring-results.repository.js';
 import { ServicesService } from '../services/services.service.js';
+import { encodeMonitoringResultsCursor } from '../../shared/monitoring-results-cursor.js';
 import { MonitoringService } from './monitoring.service.js';
 import { ProbeService } from './probe.service.js';
+import { StatsPeriod } from './stats-period.enum.js';
 
 describe('MonitoringService', () => {
   const service: MonitoredService = {
@@ -121,5 +123,84 @@ describe('MonitoringService', () => {
     await expect(monitoring.runDueChecks(now)).resolves.toBe(1);
     expect(servicesService.getByIdForMonitoring).toHaveBeenCalledTimes(1);
     expect(servicesService.getByIdForMonitoring).toHaveBeenCalledWith('due');
+  });
+
+  it('listResults decodes cursor and returns nextCursor when more rows exist', async () => {
+    const checkedAt = new Date('2026-01-01T12:00:00.000Z');
+    const row: MonitoringResult = {
+      id: 'result-1',
+      service,
+      checkedAt,
+      success: true,
+      statusCode: 200,
+      responseTimeMs: 10,
+      errorMessage: null,
+      createdAt: new Date(),
+    };
+    const monitoringResultsRepository = {
+      findHistoryPage: vi.fn().mockResolvedValue({ items: [row], hasNextPage: true }),
+    };
+
+    const monitoring = new MonitoringService(
+      {} as ServicesService,
+      {} as ProbeService,
+      monitoringResultsRepository as unknown as MonitoringResultsRepository,
+    );
+
+    const cursor = encodeMonitoringResultsCursor({
+      checkedAt: new Date('2026-01-02T00:00:00.000Z'),
+      id: 'older',
+    });
+
+    await expect(monitoring.listResults('svc-1', 10, cursor)).resolves.toEqual({
+      items: [row],
+      nextCursor: encodeMonitoringResultsCursor({ checkedAt, id: 'result-1' }),
+    });
+    expect(monitoringResultsRepository.findHistoryPage).toHaveBeenCalledWith('svc-1', 10, {
+      checkedAt: new Date('2026-01-02T00:00:00.000Z'),
+      id: 'older',
+    });
+  });
+
+  it('getUptime24h delegates to repository counts', async () => {
+    const now = new Date('2026-06-01T12:00:00.000Z');
+    const monitoringResultsRepository = {
+      countChecksInWindow: vi.fn().mockResolvedValue({ total: 4, successful: 3 }),
+    };
+
+    const monitoring = new MonitoringService(
+      {} as ServicesService,
+      {} as ProbeService,
+      monitoringResultsRepository as unknown as MonitoringResultsRepository,
+    );
+
+    await expect(monitoring.getUptime24h('svc-1', now)).resolves.toBe(75);
+    expect(monitoringResultsRepository.countChecksInWindow).toHaveBeenCalledWith(
+      'svc-1',
+      new Date(now.getTime() - 24 * 60 * 60 * 1000),
+    );
+  });
+
+  it('getLatencyStats aggregates successful response times', async () => {
+    const now = new Date('2026-06-01T12:00:00.000Z');
+    const monitoringResultsRepository = {
+      findSuccessfulResponseTimesInWindow: vi
+        .fn()
+        .mockResolvedValue(Array.from({ length: 100 }, (_, index) => index + 1)),
+    };
+
+    const monitoring = new MonitoringService(
+      {} as ServicesService,
+      {} as ProbeService,
+      monitoringResultsRepository as unknown as MonitoringResultsRepository,
+    );
+
+    await expect(monitoring.getLatencyStats('svc-1', StatsPeriod.DAYS_7, now)).resolves.toEqual({
+      period: StatsPeriod.DAYS_7,
+      sampleCount: 100,
+      averageMs: 50.5,
+      p95Ms: 95,
+      p99Ms: 99,
+    });
   });
 });

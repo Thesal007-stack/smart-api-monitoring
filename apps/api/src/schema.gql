@@ -27,6 +27,15 @@ type Health {
   timestamp: String!
 }
 
+type LatencyStats {
+  """Mean response time of successful checks"""
+  averageMs: Float
+  p95Ms: Int
+  p99Ms: Int
+  period: StatsPeriod!
+  sampleCount: Int!
+}
+
 type MonitoredService {
   body: String
   graphqlQuery: String
@@ -36,10 +45,16 @@ type MonitoredService {
   id: ID!
   intervalSeconds: Int!
   isActive: Boolean!
+
+  """Most recent probe result for this service"""
+  latestResult: MonitoringResult
   method: String!
   name: String!
   timeoutMs: Int!
   type: ServiceType!
+
+  """Uptime percentage over the rolling last 24 hours"""
+  uptime24h: Float
   url: String!
 }
 
@@ -51,6 +66,13 @@ type MonitoringResult {
   responseTimeMs: Int!
   statusCode: Int
   success: Boolean!
+}
+
+type MonitoringResultsPage {
+  items: [MonitoringResult!]!
+
+  """Opaque cursor; pass as `cursor` to load the next page"""
+  nextCursor: String
 }
 
 type Mutation {
@@ -77,8 +99,14 @@ type Query {
   """API liveness check"""
   health: Health!
 
+  """Response-time aggregates for successful checks in a rolling window"""
+  latencyStats(period: StatsPeriod! = HOURS_24, serviceId: ID!): LatencyStats!
+
   """Current authenticated user"""
   me: User!
+
+  """Paginated monitoring history for a service you own"""
+  monitoringResults(cursor: String, limit: Int = 20, serviceId: ID!): MonitoringResultsPage!
 
   """Single monitored service owned by the caller"""
   service(id: ID!): MonitoredService!
@@ -90,6 +118,12 @@ type Query {
 enum ServiceType {
   GRAPHQL
   REST
+}
+
+"""Rolling window for latency aggregates"""
+enum StatsPeriod {
+  DAYS_7
+  HOURS_24
 }
 
 input UpdateServiceInput {
