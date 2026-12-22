@@ -58,6 +58,17 @@ export type MonitoredService = {
   url: Scalars['String']['output'];
 };
 
+export type MonitoringResult = {
+  __typename?: 'MonitoringResult';
+  /** ISO-8601 timestamp when the probe ran */
+  checkedAt: Scalars['String']['output'];
+  errorMessage?: Maybe<Scalars['String']['output']>;
+  id: Scalars['ID']['output'];
+  responseTimeMs: Scalars['Int']['output'];
+  statusCode?: Maybe<Scalars['Int']['output']>;
+  success: Scalars['Boolean']['output'];
+};
+
 export type Mutation = {
   __typename?: 'Mutation';
   /** Register a monitored API endpoint */
@@ -68,6 +79,8 @@ export type Mutation = {
   login: AuthPayload;
   /** Create an account and receive an access token */
   register: AuthPayload;
+  /** Run an immediate health probe for a service you own */
+  runCheckNow: MonitoringResult;
   /** Update monitored service configuration */
   updateService: MonitoredService;
 };
@@ -92,6 +105,11 @@ export type MutationLoginArgs = {
 export type MutationRegisterArgs = {
   email: Scalars['String']['input'];
   password: Scalars['String']['input'];
+};
+
+
+export type MutationRunCheckNowArgs = {
+  serviceId: Scalars['ID']['input'];
 };
 
 

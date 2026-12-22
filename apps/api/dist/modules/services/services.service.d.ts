@@ -6,6 +6,8 @@ export declare class ServicesService extends BaseService<MonitoredService> {
     private readonly servicesRepository;
     constructor(servicesRepository: ServicesRepository);
     listForUser(userId: string): Promise<MonitoredService[]>;
+    listActive(): Promise<MonitoredService[]>;
+    getByIdForMonitoring(serviceId: string): Promise<MonitoredService>;
     getForUser(serviceId: string, userId: string): Promise<MonitoredService>;
     createForUser(userId: string, input: CreateServiceInput): Promise<MonitoredService>;
     updateForUser(serviceId: string, userId: string, input: UpdateServiceInput): Promise<MonitoredService>;

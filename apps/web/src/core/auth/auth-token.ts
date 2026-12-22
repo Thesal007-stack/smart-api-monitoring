@@ -34,5 +34,6 @@ export function clearAccessToken(): void {
 }
 
 export function hasAccessToken(): boolean {
-  return Boolean(getAccessToken());
+  const token = getAccessToken();
+  return Boolean(token?.trim());
 }

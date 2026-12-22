@@ -43,6 +43,16 @@ type MonitoredService {
   url: String!
 }
 
+type MonitoringResult {
+  """ISO-8601 timestamp when the probe ran"""
+  checkedAt: String!
+  errorMessage: String
+  id: ID!
+  responseTimeMs: Int!
+  statusCode: Int
+  success: Boolean!
+}
+
 type Mutation {
   """Register a monitored API endpoint"""
   createService(input: CreateServiceInput!): MonitoredService!
@@ -55,6 +65,9 @@ type Mutation {
 
   """Create an account and receive an access token"""
   register(email: String!, password: String!): AuthPayload!
+
+  """Run an immediate health probe for a service you own"""
+  runCheckNow(serviceId: ID!): MonitoringResult!
 
   """Update monitored service configuration"""
   updateService(id: ID!, input: UpdateServiceInput!): MonitoredService!

@@ -15,6 +15,19 @@ export class ServicesService extends BaseService<MonitoredService> {
     return this.servicesRepository.findAllByUserId(userId);
   }
 
+  listActive(): Promise<MonitoredService[]> {
+    return this.servicesRepository.findAllActive();
+  }
+
+  /** Load a service for internal monitoring jobs (no user ownership filter). */
+  async getByIdForMonitoring(serviceId: string): Promise<MonitoredService> {
+    const service = await this.findById(serviceId);
+    if (!service) {
+      throw new NotFoundException(`Service ${serviceId} not found`);
+    }
+    return service;
+  }
+
   getForUser(serviceId: string, userId: string): Promise<MonitoredService> {
     return this.findOwnedOrFail(serviceId, userId);
   }

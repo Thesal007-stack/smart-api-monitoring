@@ -1,0 +1,33 @@
+import { forwardRef, Module } from '@nestjs/common';
+import { ScheduleModule } from '@nestjs/schedule';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { MonitoringResult } from '../../domain/entities/monitoring-result.entity.js';
+import { MonitoringResultsRepository } from '../../infrastructure/persistence/repositories/monitoring-results.repository.js';
+import { AuthModule } from '../auth/auth.module.js';
+import { ServicesModule } from '../services/services.module.js';
+import { GraphqlProbeService } from './graphql-probe.service.js';
+import { MonitoringResolver } from './monitoring.resolver.js';
+import { MonitoringScheduler } from './monitoring.scheduler.js';
+import { MonitoringService } from './monitoring.service.js';
+import { ProbeService } from './probe.service.js';
+import { RestProbeService } from './rest-probe.service.js';
+
+@Module({
+  imports: [
+    ScheduleModule.forRoot(),
+    TypeOrmModule.forFeature([MonitoringResult]),
+    ServicesModule,
+    forwardRef(() => AuthModule),
+  ],
+  providers: [
+    MonitoringResultsRepository,
+    RestProbeService,
+    GraphqlProbeService,
+    ProbeService,
+    MonitoringService,
+    MonitoringScheduler,
+    MonitoringResolver,
+  ],
+  exports: [MonitoringService],
+})
+export class MonitoringModule {}

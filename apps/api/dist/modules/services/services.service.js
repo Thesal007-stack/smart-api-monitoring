@@ -19,6 +19,16 @@ let ServicesService = class ServicesService extends BaseService {
     listForUser(userId) {
         return this.servicesRepository.findAllByUserId(userId);
     }
+    listActive() {
+        return this.servicesRepository.findAllActive();
+    }
+    async getByIdForMonitoring(serviceId) {
+        const service = await this.findById(serviceId);
+        if (!service) {
+            throw new NotFoundException(`Service ${serviceId} not found`);
+        }
+        return service;
+    }
     getForUser(serviceId, userId) {
         return this.findOwnedOrFail(serviceId, userId);
     }
