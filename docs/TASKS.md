@@ -116,9 +116,9 @@ Actionable implementation tasks for the Smart API Monitoring Platform. Phases ma
 
 | ID | Task | Deps | SRS | Est. |
 |----|------|------|-----|------|
-| P3-T06 | Services list page (name, type, URL, active) | P3-T04, P2-T12 | SVC-1 | 3h |
-| P3-T07 | Create service form (REST vs GraphQL fields) | P3-T06 | SVC-1, SVC-2 | 4h |
-| P3-T08 | Edit and delete actions with confirm | P3-T06 | SVC-2, SVC-3 | 2h |
+| P3-T06 | Services list page (name, type, URL, active) | P3-T04, P2-T12 | SVC-1 | 3h ✅ |
+| P3-T07 | Create service form (REST vs GraphQL fields) | P3-T06 | SVC-1, SVC-2 | 4h ✅ |
+| P3-T08 | Edit and delete actions with confirm | P3-T06 | SVC-2, SVC-3 | 2h ✅ |
 
 **Phase 3 exit criteria:** Authenticated user can CRUD own services; data persists in Postgres.
 

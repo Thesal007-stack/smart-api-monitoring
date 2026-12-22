@@ -7,12 +7,6 @@ import { setAccessToken } from "@/core/auth/auth-token";
 import { useRegister } from "@/features/auth/hooks/use-register";
 import { apolloErrorMessage, formatZodError } from "@/shared/lib/form-errors";
 
-const fieldClass =
-  "w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-zinc-900 outline-none ring-zinc-400 focus:ring-2 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100";
-
-const buttonClass =
-  "w-full rounded-lg bg-zinc-900 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white";
-
 export function RegisterForm() {
   const router = useRouter();
   const [register, { loading }] = useRegister();
@@ -50,18 +44,12 @@ export function RegisterForm() {
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       {errorMessage ? (
-        <p
-          className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800 dark:border-red-900 dark:bg-red-950 dark:text-red-200"
-          role="alert"
-        >
+        <p className="acme-callout-error" role="alert">
           {errorMessage}
         </p>
       ) : null}
       <div className="space-y-1.5">
-        <label
-          htmlFor="register-email"
-          className="block text-sm font-medium text-zinc-700 dark:text-zinc-300"
-        >
+        <label htmlFor="register-email" className="acme-label">
           Email
         </label>
         <input
@@ -70,14 +58,11 @@ export function RegisterForm() {
           type="email"
           autoComplete="email"
           required
-          className={fieldClass}
+          className="acme-field"
         />
       </div>
       <div className="space-y-1.5">
-        <label
-          htmlFor="register-password"
-          className="block text-sm font-medium text-zinc-700 dark:text-zinc-300"
-        >
+        <label htmlFor="register-password" className="acme-label">
           Password
         </label>
         <input
@@ -87,13 +72,13 @@ export function RegisterForm() {
           autoComplete="new-password"
           required
           minLength={8}
-          className={fieldClass}
+          className="acme-field"
         />
-        <p className="text-xs text-zinc-500 dark:text-zinc-400">
+        <p className="text-xs text-acme-muted">
           At least 8 characters with uppercase, lowercase, and a number.
         </p>
       </div>
-      <button type="submit" disabled={loading} className={buttonClass}>
+      <button type="submit" disabled={loading} className="acme-btn-primary">
         {loading ? "Creating account…" : "Create account"}
       </button>
     </form>

@@ -24,7 +24,7 @@ FROM node:22-bookworm-slim AS runner
 WORKDIR /app
 
 ENV NODE_ENV=production
-ENV PORT=3000
+ENV PORT=8080
 ENV HOSTNAME=0.0.0.0
 ENV API_URL=http://api:3001
 
@@ -36,6 +36,6 @@ COPY --from=build --chown=nextjs:nodejs /app/apps/web/.next/standalone ./
 COPY --from=build --chown=nextjs:nodejs /app/apps/web/.next/static ./apps/web/.next/static
 
 USER nextjs
-EXPOSE 3000
+EXPOSE 8080
 
 CMD ["node", "apps/web/server.js"]
