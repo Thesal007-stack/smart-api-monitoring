@@ -1,0 +1,34 @@
+---
+description: Distinctive frontend aesthetics for apps/web (avoid generic AI UI)
+globs: apps/web/**/*
+alwaysApply: false
+---
+
+# Frontend aesthetics (Acme web)
+
+Avoid generic "AI slop": Inter/Roboto/system-ui-only stacks, purple-on-white gradients, cookie-cutter dashboards.
+
+## Tokens first
+
+- Use CSS variables in `apps/web/src/app/globals.css` (`--acme-*`, `--background`, `--foreground`).
+- Extend `@theme inline` for Tailwind (`--font-display`, `--font-sans`, `--font-mono`).
+- Reference implementation: auth shell + `.acme-*` form classes.
+
+## Typography
+
+- Prefer project fonts from `layout.tsx` (`--font-display` for headings, `--font-mono` for URLs/code).
+- Do not introduce Arial, Inter, or Geist for new UI.
+
+## Color & atmosphere
+
+- One dominant mood + one sharp accent (copper/vermillion on ink backgrounds).
+- Backgrounds: layered gradients, masks, subtle grids—not flat `bg-zinc-50`.
+
+## Motion
+
+- CSS-first: one orchestrated entrance (staggered `animation-delay`) on page load.
+- Add Motion library only when interaction demands it; no animation spam.
+
+## Layout
+
+- Context-specific character (monitoring/GraphQL → terminal-meets-observatory, not generic SaaS cards).

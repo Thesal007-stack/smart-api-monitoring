@@ -15,7 +15,7 @@ export default function LoginPage() {
     >
       <Suspense
         fallback={
-          <p className="text-center text-sm text-zinc-600 dark:text-zinc-400" role="status">
+          <p className="text-center text-sm text-acme-muted" role="status">
             Loading form…
           </p>
         }

@@ -16,10 +16,12 @@ import { TypedDocumentNode as DocumentNode } from '@graphql-typed-document-node/
 type Documents = {
     "mutation Login($email: String!, $password: String!) {\n  login(email: $email, password: $password) {\n    accessToken\n    user {\n      id\n      email\n      role\n    }\n  }\n}\n\nmutation Register($email: String!, $password: String!) {\n  register(email: $email, password: $password) {\n    accessToken\n    user {\n      id\n      email\n      role\n    }\n  }\n}\n\nquery Me {\n  me {\n    id\n    email\n    role\n  }\n}": typeof types.LoginDocument,
     "query Health {\n  health {\n    status\n    timestamp\n  }\n}": typeof types.HealthDocument,
+    "query ServicesList {\n  services {\n    id\n    name\n    type\n    url\n    isActive\n  }\n}\n\nmutation CreateService($input: CreateServiceInput!) {\n  createService(input: $input) {\n    id\n    name\n    type\n    url\n    isActive\n  }\n}\n\nquery ServiceDetail($id: ID!) {\n  service(id: $id) {\n    id\n    name\n    type\n    url\n    method\n    headersJson\n    body\n    graphqlQuery\n    intervalSeconds\n    timeoutMs\n    isActive\n  }\n}\n\nmutation UpdateService($id: ID!, $input: UpdateServiceInput!) {\n  updateService(id: $id, input: $input) {\n    id\n    name\n    type\n    url\n    isActive\n  }\n}\n\nmutation DeleteService($id: ID!) {\n  deleteService(id: $id)\n}": typeof types.ServicesListDocument,
 };
 const documents: Documents = {
     "mutation Login($email: String!, $password: String!) {\n  login(email: $email, password: $password) {\n    accessToken\n    user {\n      id\n      email\n      role\n    }\n  }\n}\n\nmutation Register($email: String!, $password: String!) {\n  register(email: $email, password: $password) {\n    accessToken\n    user {\n      id\n      email\n      role\n    }\n  }\n}\n\nquery Me {\n  me {\n    id\n    email\n    role\n  }\n}": types.LoginDocument,
     "query Health {\n  health {\n    status\n    timestamp\n  }\n}": types.HealthDocument,
+    "query ServicesList {\n  services {\n    id\n    name\n    type\n    url\n    isActive\n  }\n}\n\nmutation CreateService($input: CreateServiceInput!) {\n  createService(input: $input) {\n    id\n    name\n    type\n    url\n    isActive\n  }\n}\n\nquery ServiceDetail($id: ID!) {\n  service(id: $id) {\n    id\n    name\n    type\n    url\n    method\n    headersJson\n    body\n    graphqlQuery\n    intervalSeconds\n    timeoutMs\n    isActive\n  }\n}\n\nmutation UpdateService($id: ID!, $input: UpdateServiceInput!) {\n  updateService(id: $id, input: $input) {\n    id\n    name\n    type\n    url\n    isActive\n  }\n}\n\nmutation DeleteService($id: ID!) {\n  deleteService(id: $id)\n}": types.ServicesListDocument,
 };
 
 /**
@@ -44,6 +46,10 @@ export function graphql(source: "mutation Login($email: String!, $password: Stri
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "query Health {\n  health {\n    status\n    timestamp\n  }\n}"): (typeof documents)["query Health {\n  health {\n    status\n    timestamp\n  }\n}"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "query ServicesList {\n  services {\n    id\n    name\n    type\n    url\n    isActive\n  }\n}\n\nmutation CreateService($input: CreateServiceInput!) {\n  createService(input: $input) {\n    id\n    name\n    type\n    url\n    isActive\n  }\n}\n\nquery ServiceDetail($id: ID!) {\n  service(id: $id) {\n    id\n    name\n    type\n    url\n    method\n    headersJson\n    body\n    graphqlQuery\n    intervalSeconds\n    timeoutMs\n    isActive\n  }\n}\n\nmutation UpdateService($id: ID!, $input: UpdateServiceInput!) {\n  updateService(id: $id, input: $input) {\n    id\n    name\n    type\n    url\n    isActive\n  }\n}\n\nmutation DeleteService($id: ID!) {\n  deleteService(id: $id)\n}"): (typeof documents)["query ServicesList {\n  services {\n    id\n    name\n    type\n    url\n    isActive\n  }\n}\n\nmutation CreateService($input: CreateServiceInput!) {\n  createService(input: $input) {\n    id\n    name\n    type\n    url\n    isActive\n  }\n}\n\nquery ServiceDetail($id: ID!) {\n  service(id: $id) {\n    id\n    name\n    type\n    url\n    method\n    headersJson\n    body\n    graphqlQuery\n    intervalSeconds\n    timeoutMs\n    isActive\n  }\n}\n\nmutation UpdateService($id: ID!, $input: UpdateServiceInput!) {\n  updateService(id: $id, input: $input) {\n    id\n    name\n    type\n    url\n    isActive\n  }\n}\n\nmutation DeleteService($id: ID!) {\n  deleteService(id: $id)\n}"];
 
 export function graphql(source: string) {
   return (documents as any)[source] ?? {};

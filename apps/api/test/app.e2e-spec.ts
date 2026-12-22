@@ -33,6 +33,13 @@ describe('App (e2e)', () => {
       .expect('Hello World!');
   });
 
+  it('GET /api/health returns JSON liveness', async () => {
+    const res = await request(app.getHttpServer()).get('/api/health').expect(200);
+
+    expect(res.body.status).toBe('ok');
+    expect(res.body.timestamp).toBeDefined();
+  });
+
   it('POST /api/graphql exposes health query', async () => {
     const res = await request(app.getHttpServer())
       .post('/api/graphql')

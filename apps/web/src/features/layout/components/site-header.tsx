@@ -1,16 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { resetApolloClient } from "@/core/api/apollo.client";
 import { AUTH_CHANGED_EVENT, clearAccessToken, hasAccessToken } from "@/core/auth/auth-token";
 
 const linkClass =
-  "text-sm font-medium text-zinc-700 underline-offset-4 hover:text-zinc-900 hover:underline dark:text-zinc-300 dark:hover:text-zinc-100";
+  "text-sm font-medium text-acme-muted underline-offset-4 hover:text-foreground hover:underline";
 
 export function SiteHeader() {
   const router = useRouter();
+  const pathname = usePathname();
+  const inDashboard = pathname?.startsWith("/dashboard");
   const [signedIn, setSignedIn] = useState(false);
 
   useEffect(() => {
@@ -29,13 +31,18 @@ export function SiteHeader() {
   }
 
   return (
-    <header className="border-b border-zinc-200 bg-white/80 px-6 py-3 backdrop-blur dark:border-zinc-800 dark:bg-black/80">
+    <header className="border-b border-[var(--acme-surface-border)] bg-[color-mix(in_oklab,var(--acme-bg-elevated)_80%,transparent)] px-6 py-3 backdrop-blur">
       <div className="mx-auto flex max-w-5xl items-center justify-between gap-4">
-        <Link href="/" className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-          Smart API Monitoring
+        <Link href="/" className="font-mono text-xs font-medium tracking-widest text-acme-accent uppercase">
+          Acme watch
         </Link>
         <nav className="flex flex-wrap items-center gap-4" aria-label="Account">
-          {signedIn ? (
+          {signedIn && inDashboard ? (
+            <span className="font-mono text-[0.65rem] tracking-widest text-acme-muted uppercase">
+              Console
+            </span>
+          ) : null}
+          {signedIn && !inDashboard ? (
             <>
               <Link href="/dashboard" className={linkClass}>
                 Dashboard
@@ -44,7 +51,8 @@ export function SiteHeader() {
                 Log out
               </button>
             </>
-          ) : (
+          ) : null}
+          {!signedIn ? (
             <>
               <Link href="/login" className={linkClass}>
                 Sign in
@@ -53,7 +61,7 @@ export function SiteHeader() {
                 Register
               </Link>
             </>
-          )}
+          ) : null}
         </nav>
       </div>
     </header>
