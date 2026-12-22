@@ -5,15 +5,16 @@ FROM node:22-bookworm-slim AS build
 WORKDIR /app
 
 COPY package.json package-lock.json ./
-COPY packages/contracts/package.json ./packages/contracts/
+COPY packages/contracts ./packages/contracts
 COPY apps/web/package.json ./apps/web/
 
 RUN npm ci --include-workspace-root \
   --workspace=@acme/contracts \
   --workspace=web
 
-COPY packages/contracts ./packages/contracts
 COPY apps/web ./apps/web
+# GraphQL codegen (web prebuild) reads the committed API schema — no Nest process in this image.
+COPY apps/api/src/schema.gql ./apps/api/src/schema.gql
 
 ENV API_URL=http://api:3001
 RUN npm run build -w @acme/contracts \
