@@ -56,10 +56,25 @@ type MonitoringResult {
   errorMessage: String
 }
 
+type MonitoringResultsPage {
+  items: [MonitoringResult!]!
+  nextCursor: String
+}
+
 type DashboardSummary {
   totalServices: Int!
   healthyCount: Int!
   unhealthyCount: Int!
+}
+
+enum StatsPeriod { HOURS_24 DAYS_7 }
+
+type LatencyStats {
+  period: StatsPeriod!
+  sampleCount: Int!
+  averageMs: Float
+  p95Ms: Int
+  p99Ms: Int
 }
 ```
 

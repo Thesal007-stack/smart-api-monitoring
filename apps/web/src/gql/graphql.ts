@@ -42,6 +42,16 @@ export type Health = {
   timestamp: Scalars['String']['output'];
 };
 
+export type LatencyStats = {
+  __typename?: 'LatencyStats';
+  /** Mean response time of successful checks */
+  averageMs?: Maybe<Scalars['Float']['output']>;
+  p95Ms?: Maybe<Scalars['Int']['output']>;
+  p99Ms?: Maybe<Scalars['Int']['output']>;
+  period: StatsPeriod;
+  sampleCount: Scalars['Int']['output'];
+};
+
 export type MonitoredService = {
   __typename?: 'MonitoredService';
   body?: Maybe<Scalars['String']['output']>;
@@ -51,10 +61,14 @@ export type MonitoredService = {
   id: Scalars['ID']['output'];
   intervalSeconds: Scalars['Int']['output'];
   isActive: Scalars['Boolean']['output'];
+  /** Most recent probe result for this service */
+  latestResult?: Maybe<MonitoringResult>;
   method: Scalars['String']['output'];
   name: Scalars['String']['output'];
   timeoutMs: Scalars['Int']['output'];
   type: ServiceType;
+  /** Uptime percentage over the rolling last 24 hours */
+  uptime24h?: Maybe<Scalars['Float']['output']>;
   url: Scalars['String']['output'];
 };
 
@@ -67,6 +81,13 @@ export type MonitoringResult = {
   responseTimeMs: Scalars['Int']['output'];
   statusCode?: Maybe<Scalars['Int']['output']>;
   success: Scalars['Boolean']['output'];
+};
+
+export type MonitoringResultsPage = {
+  __typename?: 'MonitoringResultsPage';
+  items: Array<MonitoringResult>;
+  /** Opaque cursor; pass as `cursor` to load the next page */
+  nextCursor?: Maybe<Scalars['String']['output']>;
 };
 
 export type Mutation = {
@@ -122,12 +143,29 @@ export type Query = {
   __typename?: 'Query';
   /** API liveness check */
   health: Health;
+  /** Response-time aggregates for successful checks in a rolling window */
+  latencyStats: LatencyStats;
   /** Current authenticated user */
   me: User;
+  /** Paginated monitoring history for a service you own */
+  monitoringResults: MonitoringResultsPage;
   /** Single monitored service owned by the caller */
   service: MonitoredService;
   /** List the caller's monitored services */
   services: Array<MonitoredService>;
+};
+
+
+export type QueryLatencyStatsArgs = {
+  period?: StatsPeriod;
+  serviceId: Scalars['ID']['input'];
+};
+
+
+export type QueryMonitoringResultsArgs = {
+  cursor?: InputMaybe<Scalars['String']['input']>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  serviceId: Scalars['ID']['input'];
 };
 
 
@@ -138,6 +176,12 @@ export type QueryServiceArgs = {
 export enum ServiceType {
   Graphql = 'GRAPHQL',
   Rest = 'REST'
+}
+
+/** Rolling window for latency aggregates */
+export enum StatsPeriod {
+  Days_7 = 'DAYS_7',
+  Hours_24 = 'HOURS_24'
 }
 
 export type UpdateServiceInput = {

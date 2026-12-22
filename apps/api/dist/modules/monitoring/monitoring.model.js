@@ -7,7 +7,8 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
-import { Field, ID, Int, ObjectType } from '@nestjs/graphql';
+import { Field, Float, ID, Int, ObjectType } from '@nestjs/graphql';
+import { StatsPeriod } from './stats-period.enum.js';
 let MonitoringResultObject = class MonitoringResultObject {
     id;
     checkedAt;
@@ -44,6 +45,56 @@ MonitoringResultObject = __decorate([
     ObjectType('MonitoringResult')
 ], MonitoringResultObject);
 export { MonitoringResultObject };
+let MonitoringResultsPageObject = class MonitoringResultsPageObject {
+    items;
+    nextCursor;
+};
+__decorate([
+    Field(() => [MonitoringResultObject]),
+    __metadata("design:type", Array)
+], MonitoringResultsPageObject.prototype, "items", void 0);
+__decorate([
+    Field(() => String, {
+        nullable: true,
+        description: 'Opaque cursor; pass as `cursor` to load the next page',
+    }),
+    __metadata("design:type", Object)
+], MonitoringResultsPageObject.prototype, "nextCursor", void 0);
+MonitoringResultsPageObject = __decorate([
+    ObjectType('MonitoringResultsPage')
+], MonitoringResultsPageObject);
+export { MonitoringResultsPageObject };
+let LatencyStatsObject = class LatencyStatsObject {
+    period;
+    sampleCount;
+    averageMs;
+    p95Ms;
+    p99Ms;
+};
+__decorate([
+    Field(() => StatsPeriod),
+    __metadata("design:type", String)
+], LatencyStatsObject.prototype, "period", void 0);
+__decorate([
+    Field(() => Int),
+    __metadata("design:type", Number)
+], LatencyStatsObject.prototype, "sampleCount", void 0);
+__decorate([
+    Field(() => Float, { nullable: true, description: 'Mean response time of successful checks' }),
+    __metadata("design:type", Object)
+], LatencyStatsObject.prototype, "averageMs", void 0);
+__decorate([
+    Field(() => Int, { nullable: true }),
+    __metadata("design:type", Object)
+], LatencyStatsObject.prototype, "p95Ms", void 0);
+__decorate([
+    Field(() => Int, { nullable: true }),
+    __metadata("design:type", Object)
+], LatencyStatsObject.prototype, "p99Ms", void 0);
+LatencyStatsObject = __decorate([
+    ObjectType('LatencyStats')
+], LatencyStatsObject);
+export { LatencyStatsObject };
 export function toMonitoringResultObject(entity) {
     return {
         id: entity.id,

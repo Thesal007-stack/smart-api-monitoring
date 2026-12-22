@@ -144,9 +144,9 @@ Actionable implementation tasks for the Smart API Monitoring Platform. Phases ma
 
 | ID | Task | Deps | SRS | Est. |
 |----|------|------|-----|------|
-| P4-T10 | Resolve `latestResult` on `MonitoredService` | P4-T07 | DASH-2 | 2h |
-| P4-T11 | Query `monitoringResults(serviceId, limit, cursor)` | P4-T07 | DASH-5 | 2h |
-| P4-T12 | `uptime` / `latencyStats` helpers (24h window, p95/p99) | P4-T11 | MON-6, NFR-3 | 3h |
+| P4-T10 | Resolve `latestResult` on `MonitoredService` | P4-T07 | DASH-2 | 2h ✅ |
+| P4-T11 | Query `monitoringResults(serviceId, limit, cursor)` | P4-T07 | DASH-5 | 2h ✅ |
+| P4-T12 | `uptime` / `latencyStats` helpers (24h window, p95/p99) | P4-T11 | MON-6, NFR-3 | 3h ✅ |
 
 ### 4.3 Security and ops
 

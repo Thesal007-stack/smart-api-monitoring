@@ -11,7 +11,14 @@ import { Injectable } from '@nestjs/common';
 import { MonitoringResultsRepository } from '../../infrastructure/persistence/repositories/monitoring-results.repository.js';
 import { ServicesService } from '../services/services.service.js';
 import { isMonitoringCheckDue } from './monitoring-due.util.js';
+import { decodeMonitoringResultsCursor, encodeMonitoringResultsCursor, } from '../../shared/monitoring-results-cursor.js';
+import { computeLatencyStats, computeUptimePercent } from '../../shared/monitoring-stats.js';
 import { ProbeService } from './probe.service.js';
+import { statsPeriodToDurationMs } from './stats-period.enum.js';
+const DEFAULT_RESULTS_PAGE_SIZE = 20;
+const MAX_RESULTS_PAGE_SIZE = 100;
+const MS_PER_HOUR = 60 * 60 * 1000;
+const UPTIME_24H_MS = 24 * MS_PER_HOUR;
 let MonitoringService = class MonitoringService {
     servicesService;
     probeService;
@@ -39,6 +46,26 @@ let MonitoringService = class MonitoringService {
             executed += 1;
         }
         return executed;
+    }
+    async listResults(serviceId, limit = DEFAULT_RESULTS_PAGE_SIZE, cursor = null) {
+        const pageSize = Math.min(Math.max(limit, 1), MAX_RESULTS_PAGE_SIZE);
+        const after = cursor ? decodeMonitoringResultsCursor(cursor) : null;
+        const { items, hasNextPage } = await this.monitoringResultsRepository.findHistoryPage(serviceId, pageSize, after);
+        const last = items.at(-1);
+        const nextCursor = hasNextPage && last
+            ? encodeMonitoringResultsCursor({ checkedAt: last.checkedAt, id: last.id })
+            : null;
+        return { items, nextCursor };
+    }
+    async getUptime24h(serviceId, now = new Date()) {
+        const since = new Date(now.getTime() - UPTIME_24H_MS);
+        const counts = await this.monitoringResultsRepository.countChecksInWindow(serviceId, since);
+        return computeUptimePercent(counts.successful, counts.total);
+    }
+    async getLatencyStats(serviceId, period, now = new Date()) {
+        const since = new Date(now.getTime() - statsPeriodToDurationMs(period));
+        const responseTimesMs = await this.monitoringResultsRepository.findSuccessfulResponseTimesInWindow(serviceId, since);
+        return { period, ...computeLatencyStats(responseTimesMs) };
     }
 };
 MonitoringService = __decorate([

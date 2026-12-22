@@ -5,6 +5,7 @@ import { MonitoringResult } from '../../domain/entities/monitoring-result.entity
 import { ServicesService } from '../services/services.service.js';
 import { MonitoringResolver } from './monitoring.resolver.js';
 import { MonitoringService } from './monitoring.service.js';
+import { StatsPeriod } from './stats-period.enum.js';
 import { toMonitoringResultObject } from './monitoring.model.js';
 
 describe('MonitoringResolver', () => {
@@ -63,5 +64,61 @@ describe('MonitoringResolver', () => {
     expect(servicesService.getForUser).toHaveBeenCalledWith('svc-1', 'user-1');
     expect(monitoringService.runCheck).toHaveBeenCalledWith('svc-1');
     expect(result).toEqual(toMonitoringResultObject(monitoringResult));
+  });
+
+  it('monitoringResults verifies ownership and maps a page of history', async () => {
+    const servicesService = {
+      getForUser: vi.fn().mockResolvedValue(service),
+    };
+    const monitoringService = {
+      runCheck: vi.fn(),
+      listResults: vi.fn().mockResolvedValue({
+        items: [monitoringResult],
+        nextCursor: 'next-page',
+      }),
+    };
+
+    const resolver = new MonitoringResolver(
+      monitoringService as unknown as MonitoringService,
+      servicesService as unknown as ServicesService,
+    );
+
+    const result = await resolver.monitoringResults(user, 'svc-1', 25, null);
+
+    expect(servicesService.getForUser).toHaveBeenCalledWith('svc-1', 'user-1');
+    expect(monitoringService.listResults).toHaveBeenCalledWith('svc-1', 25, null);
+    expect(result).toEqual({
+      items: [toMonitoringResultObject(monitoringResult)],
+      nextCursor: 'next-page',
+    });
+  });
+
+  it('latencyStats verifies ownership and returns aggregates', async () => {
+    const servicesService = {
+      getForUser: vi.fn().mockResolvedValue(service),
+    };
+    const latency = {
+      period: StatsPeriod.HOURS_24,
+      sampleCount: 10,
+      averageMs: 50,
+      p95Ms: 90,
+      p99Ms: 99,
+    };
+    const monitoringService = {
+      runCheck: vi.fn(),
+      listResults: vi.fn(),
+      getLatencyStats: vi.fn().mockResolvedValue(latency),
+    };
+
+    const resolver = new MonitoringResolver(
+      monitoringService as unknown as MonitoringService,
+      servicesService as unknown as ServicesService,
+    );
+
+    const result = await resolver.latencyStats(user, 'svc-1', StatsPeriod.HOURS_24);
+
+    expect(servicesService.getForUser).toHaveBeenCalledWith('svc-1', 'user-1');
+    expect(monitoringService.getLatencyStats).toHaveBeenCalledWith('svc-1', StatsPeriod.HOURS_24);
+    expect(result).toEqual(latency);
   });
 });
