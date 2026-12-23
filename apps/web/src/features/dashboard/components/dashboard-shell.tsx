@@ -2,9 +2,12 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { resetApolloClient } from "@/core/api/apollo.client";
 import { AUTH_CHANGED_EVENT, clearAccessToken, hasAccessToken } from "@/core/auth/auth-token";
+import { useIncidentUpdatedSubscription } from "@/features/realtime/hooks/use-incident-updated-subscription";
+import { useServiceStatusSubscription } from "@/features/realtime/hooks/use-service-status-subscription";
+import { serviceIdFromDashboardPath } from "@/features/realtime/lib/detail-service-id";
 
 type NavItem = {
   href: string;
@@ -42,6 +45,13 @@ export function DashboardShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const [signedIn, setSignedIn] = useState(false);
+  const detailServiceId = useMemo(
+    () => serviceIdFromDashboardPath(pathname),
+    [pathname],
+  );
+
+  useServiceStatusSubscription({ serviceId: detailServiceId });
+  useIncidentUpdatedSubscription();
 
   useEffect(() => {
     const sync = () => setSignedIn(hasAccessToken());

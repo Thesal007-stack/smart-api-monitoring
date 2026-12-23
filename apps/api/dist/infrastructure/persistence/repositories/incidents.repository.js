@@ -23,6 +23,12 @@ let IncidentsRepository = class IncidentsRepository {
     findById(incidentId) {
         return this.repo.findOne({ where: { id: incidentId } });
     }
+    findByIdWithService(incidentId) {
+        return this.repo.findOne({
+            where: { id: incidentId },
+            relations: { service: { user: true } },
+        });
+    }
     findByIdForUser(incidentId, userId) {
         return this.repo.findOne({
             where: {

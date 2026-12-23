@@ -175,6 +175,11 @@ type Query {
   services: [MonitoredService!]!
 }
 
+type ServiceStatusUpdate {
+  result: MonitoringResult!
+  serviceId: ID!
+}
+
 enum ServiceType {
   GRAPHQL
   REST
@@ -184,6 +189,11 @@ enum ServiceType {
 enum StatsPeriod {
   DAYS_7
   HOURS_24
+}
+
+type Subscription {
+  incidentUpdated: Incident!
+  serviceStatusUpdated(serviceId: ID): ServiceStatusUpdate!
 }
 
 input UpdateServiceInput {

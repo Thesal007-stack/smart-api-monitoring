@@ -11,14 +11,15 @@
     "predev": "npm run build:contracts",
     "dev": "concurrently --names contracts,api,web --prefix-colors blue,green,magenta \"npm run dev:contracts\" \"npm run dev:api\" \"npm run dev:web\"",
     "dev:api": "npm run start:dev -w api",
-    "dev:web": "npm run dev -w web",
+    "dev:web": "wait-on http-get://127.0.0.1:3001/api/health -t 120000 -i 500 && npm run dev -w web",
     "dev:contracts": "npm run dev -w @acme/contracts",
     "test": "npm test -w @acme/contracts && npm test -w api",
     "lint": "npm run lint -w api && npm run lint -w web",
     "ci": "npm run build:contracts && npm run build -w api && npm run build -w web && npm test && npm run lint"
   },
   "devDependencies": {
-    "concurrently": "^9"
+    "concurrently": "^9",
+    "wait-on": "^9.5.1"
   },
   "dependencies": {
     "@neon/config": "^1.18.1",

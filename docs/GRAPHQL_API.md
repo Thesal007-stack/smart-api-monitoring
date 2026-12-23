@@ -13,6 +13,19 @@ The browser always uses a same-origin relative URL (`/api/graphql`) from Apollo 
 
 Convention: **mutations** for writes, **queries** for reads, **subscriptions** in Phase 2.
 
+## Subscriptions transport
+
+| Environment | WebSocket URL |
+|-------------|---------------|
+| Direct to API (local / gateway) | Same host and path as HTTP, `ws` or `wss` scheme: `/api/graphql` |
+| Next.js dev rewrites | Rewrites do not upgrade WebSockets; point the client at `API_URL` with `ws` (e.g. `ws://localhost:3001/api/graphql`) |
+
+Protocol: **graphql-ws** (not legacy `subscriptions-transport-ws`). Pass the JWT in `connectionParams`:
+
+```json
+{ "authorization": "Bearer <access_token>" }
+```
+
 ## Authentication
 
 HTTP header:

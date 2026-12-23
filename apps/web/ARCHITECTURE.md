@@ -27,4 +27,6 @@ React + TypeScript + Apollo Client + GraphQL Code Generator, organized by **feat
 
 ## Subscriptions (Phase 7)
 
-Add a WebSocket link in `core/api/` and extend the link chain; feature hooks can subscribe via generated documents.
+- `GraphQLWsLink` in `core/api/ws-link.ts` (split in `apollo.client.ts`); JWT via `connectionParams.authorization`.
+- WS URL: `core/api/graphql-ws-uri.ts` (`NEXT_PUBLIC_API_URL` / same-origin `wss`).
+- `useServiceStatusSubscription` / `useIncidentUpdatedSubscription` in `features/realtime/` — mounted from `DashboardShell`; cache updates + incident toasts via `ToastProvider`.

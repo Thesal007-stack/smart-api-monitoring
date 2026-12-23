@@ -11,18 +11,22 @@ import { Injectable } from '@nestjs/common';
 import { AlertRulesRepository } from '../../infrastructure/persistence/repositories/alert-rules.repository.js';
 import { MonitoringResultsRepository } from '../../infrastructure/persistence/repositories/monitoring-results.repository.js';
 import { countConsecutiveFromNewest, effectiveAlertRule, historyLimitForRule, isFailureForAlerts, } from './alert-evaluation.util.js';
+import { toIncidentObject } from './alerts.model.js';
 import { IncidentNotificationService } from './incident-notification.service.js';
 import { IncidentsService } from './incidents.service.js';
+import { RealtimePublisher } from '../realtime/realtime.publisher.js';
 let AlertsService = class AlertsService {
     alertRulesRepository;
     incidentsService;
     monitoringResultsRepository;
     incidentNotificationService;
-    constructor(alertRulesRepository, incidentsService, monitoringResultsRepository, incidentNotificationService) {
+    realtimePublisher;
+    constructor(alertRulesRepository, incidentsService, monitoringResultsRepository, incidentNotificationService, realtimePublisher) {
         this.alertRulesRepository = alertRulesRepository;
         this.incidentsService = incidentsService;
         this.monitoringResultsRepository = monitoringResultsRepository;
         this.incidentNotificationService = incidentNotificationService;
+        this.realtimePublisher = realtimePublisher;
     }
     async evaluateAfterCheck(serviceId, latestResult) {
         const storedRule = await this.alertRulesRepository.findByServiceId(serviceId);
@@ -61,6 +65,7 @@ let AlertsService = class AlertsService {
         });
         const incidentId = lifecycle.kind === 'none' ? undefined : lifecycle.incident.id;
         await this.maybeNotifyIncident(serviceId, lifecycle);
+        await this.maybePublishIncidentRealtime(lifecycle);
         return {
             evaluated: true,
             consecutiveFailures,
@@ -76,13 +81,25 @@ let AlertsService = class AlertsService {
         }
         await this.incidentNotificationService.notifyLifecycle(serviceId, lifecycle);
     }
+    async maybePublishIncidentRealtime(lifecycle) {
+        if (lifecycle.kind !== 'opened' && lifecycle.kind !== 'resolved') {
+            return;
+        }
+        const incident = await this.incidentsService.findByIdWithService(lifecycle.incident.id);
+        const ownerUserId = incident?.service?.user?.id;
+        if (!incident?.service || !ownerUserId) {
+            return;
+        }
+        await this.realtimePublisher.publishIncidentUpdated(ownerUserId, toIncidentObject(incident));
+    }
 };
 AlertsService = __decorate([
     Injectable(),
     __metadata("design:paramtypes", [AlertRulesRepository,
         IncidentsService,
         MonitoringResultsRepository,
-        IncidentNotificationService])
+        IncidentNotificationService,
+        RealtimePublisher])
 ], AlertsService);
 export { AlertsService };
 //# sourceMappingURL=alerts.service.js.map

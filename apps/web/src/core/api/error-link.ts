@@ -1,5 +1,5 @@
 import { ErrorLink } from "@apollo/client/link/error";
-import { CombinedGraphQLErrors } from "@apollo/client/errors";
+import { CombinedGraphQLErrors, ServerError } from "@apollo/client/errors";
 import { clearAccessToken, getAccessToken } from "@/core/auth/auth-token";
 import { isSessionAuthGraphqlMessage } from "@/core/auth/session-auth-error";
 
@@ -37,8 +37,23 @@ export function createErrorLink(): ErrorLink {
     }
 
     const notify = onGraphqlError ?? defaultNotify;
-    notify(error.message);
+    notify(describeNetworkError(error));
   });
+}
+
+function describeNetworkError(error: unknown): string {
+  if (ServerError.is(error)) {
+    if (error.statusCode >= 500 && process.env.NODE_ENV !== "production") {
+      return (
+        `API unavailable (HTTP ${error.statusCode}). ` +
+        "If you just saved API code, wait for Nest to finish restarting, then refresh."
+      );
+    }
+  }
+  if (error instanceof Error) {
+    return error.message;
+  }
+  return String(error);
 }
 
 function defaultNotify(message: string): void {

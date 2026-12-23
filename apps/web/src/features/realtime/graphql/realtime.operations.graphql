@@ -1,0 +1,25 @@
+subscription ServiceStatusUpdated($serviceId: ID) {
+  serviceStatusUpdated(serviceId: $serviceId) {
+    serviceId
+    result {
+      id
+      success
+      responseTimeMs
+      checkedAt
+      statusCode
+      errorMessage
+    }
+  }
+}
+
+subscription IncidentUpdated {
+  incidentUpdated {
+    id
+    serviceId
+    serviceName
+    status
+    startedAt
+    resolvedAt
+    lastErrorMessage
+  }
+}

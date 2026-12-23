@@ -196,10 +196,10 @@ Actionable implementation tasks for the Smart API Monitoring Platform. Phases ma
 
 | ID | Task | Deps | SRS | Est. |
 |----|------|------|-----|------|
-| P7-T01 | Enable GraphQL subscriptions (WebSocket or graphql-ws) | P4-T07 | RT-1 | 4h |
-| P7-T02 | Publish `serviceStatusUpdated` after each check | P7-T01 | RT-1 | 2h |
-| P7-T03 | Apollo subscription on dashboard / service detail | P7-T02 | RT-1 | 3h |
-| P7-T04 | `incidentUpdated` subscription + toast UI | P6-T03, P7-T01 | RT-2 | 3h |
+| P7-T01 | Enable GraphQL subscriptions (WebSocket or graphql-ws) | P4-T07 | RT-1 | 4h ✅ |
+| P7-T02 | Publish `serviceStatusUpdated` after each check | P7-T01 | RT-1 | 2h ✅ |
+| P7-T03 | Apollo subscription on dashboard / service detail | P7-T02 | RT-1 | 3h ✅ |
+| P7-T04 | `incidentUpdated` subscription + toast UI | P6-T03, P7-T01 | RT-2 | 3h ✅ |
 
 ---
 

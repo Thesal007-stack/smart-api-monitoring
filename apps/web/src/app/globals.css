@@ -319,6 +319,72 @@ body {
   color: color-mix(in oklab, var(--foreground) 85%, var(--acme-danger));
 }
 
+.acme-toast-stack {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 60;
+  display: flex;
+  max-width: min(24rem, calc(100vw - 2rem));
+  flex-direction: column;
+  gap: 0.5rem;
+  pointer-events: none;
+}
+
+.acme-toast {
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--acme-surface-border);
+  background: color-mix(in oklab, var(--background) 92%, var(--foreground) 8%);
+  padding: 0.75rem 0.85rem;
+  font-size: 0.8125rem;
+  box-shadow: 0 12px 40px color-mix(in oklab, var(--background) 30%, black 70%);
+}
+
+.acme-toast--danger {
+  border-color: color-mix(in oklab, var(--acme-danger) 45%, transparent);
+}
+
+.acme-toast--success {
+  border-color: color-mix(in oklab, var(--acme-success, var(--acme-accent)) 40%, transparent);
+}
+
+.acme-toast__title {
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.acme-toast__message {
+  margin-top: 0.15rem;
+  color: var(--acme-muted);
+}
+
+.acme-toast__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.acme-toast__link {
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.acme-toast__dismiss {
+  margin-left: auto;
+  font-size: 0.75rem;
+  color: var(--acme-muted);
+  transition: color 0.12s ease;
+}
+
+.acme-toast__dismiss:hover {
+  color: var(--foreground);
+}
+
 /* Admin dashboard */
 .acme-dashboard {
   position: relative;
