@@ -14,6 +14,7 @@ import { isMonitoringCheckDue } from './monitoring-due.util.js';
 import { decodeMonitoringResultsCursor, encodeMonitoringResultsCursor, } from '../../shared/monitoring-results-cursor.js';
 import { computeLatencyStats, computeUptimePercent } from '../../shared/monitoring-stats.js';
 import { AlertsService } from '../alerts/alerts.service.js';
+import { RealtimePublisher } from '../realtime/realtime.publisher.js';
 import { ProbeService } from './probe.service.js';
 import { statsPeriodToDurationMs } from './stats-period.enum.js';
 const DEFAULT_RESULTS_PAGE_SIZE = 20;
@@ -25,17 +26,20 @@ let MonitoringService = class MonitoringService {
     probeService;
     monitoringResultsRepository;
     alertsService;
-    constructor(servicesService, probeService, monitoringResultsRepository, alertsService) {
+    realtimePublisher;
+    constructor(servicesService, probeService, monitoringResultsRepository, alertsService, realtimePublisher) {
         this.servicesService = servicesService;
         this.probeService = probeService;
         this.monitoringResultsRepository = monitoringResultsRepository;
         this.alertsService = alertsService;
+        this.realtimePublisher = realtimePublisher;
     }
     async runCheck(serviceId) {
         const service = await this.servicesService.getByIdForMonitoring(serviceId);
         const outcome = await this.probeService.probe(service);
         const result = await this.monitoringResultsRepository.recordCheck(service, outcome);
         await this.alertsService.evaluateAfterCheck(service.id, result);
+        await this.realtimePublisher.publishServiceStatusUpdated(service.user.id, service.id, result);
         return result;
     }
     async runDueChecks(now = new Date()) {
@@ -101,7 +105,8 @@ MonitoringService = __decorate([
     __metadata("design:paramtypes", [ServicesService,
         ProbeService,
         MonitoringResultsRepository,
-        AlertsService])
+        AlertsService,
+        RealtimePublisher])
 ], MonitoringService);
 export { MonitoringService };
 //# sourceMappingURL=monitoring.service.js.map

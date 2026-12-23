@@ -5,6 +5,7 @@ export declare class IncidentsRepository {
     private readonly repo;
     constructor(repo: Repository<Incident>);
     findById(incidentId: string): Promise<Incident | null>;
+    findByIdWithService(incidentId: string): Promise<Incident | null>;
     findByIdForUser(incidentId: string, userId: string): Promise<Incident | null>;
     findOpenByServiceId(serviceId: string): Promise<Incident | null>;
     findOpenByUserId(userId: string, limit?: number): Promise<Incident[]>;

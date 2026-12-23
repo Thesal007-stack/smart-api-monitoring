@@ -12,6 +12,7 @@ import { MonitoringResultsRepository } from '../../infrastructure/persistence/re
 import { NotificationChannelsRepository } from '../../infrastructure/persistence/repositories/notification-channels.repository.js';
 import { NotificationLogsRepository } from '../../infrastructure/persistence/repositories/notification-logs.repository.js';
 import { ServicesRepository } from '../../infrastructure/persistence/repositories/services.repository.js';
+import { RealtimeModule } from '../realtime/realtime.module.js';
 import { ServicesModule } from '../services/services.module.js';
 import { AlertRulesService } from './alert-rules.service.js';
 import { AlertsResolver } from './alerts.resolver.js';
@@ -22,6 +23,7 @@ import { TelegramNotifierService } from './telegram/telegram-notifier.service.js
 
 @Module({
   imports: [
+    RealtimeModule,
     ServicesModule,
     TypeOrmModule.forFeature([
       AlertRule,

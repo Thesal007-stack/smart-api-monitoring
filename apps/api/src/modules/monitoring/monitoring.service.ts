@@ -9,6 +9,7 @@ import {
 } from '../../shared/monitoring-results-cursor.js';
 import { computeLatencyStats, computeUptimePercent } from '../../shared/monitoring-stats.js';
 import { AlertsService } from '../alerts/alerts.service.js';
+import { RealtimePublisher } from '../realtime/realtime.publisher.js';
 import { ProbeService } from './probe.service.js';
 import { StatsPeriod, statsPeriodToDurationMs } from './stats-period.enum.js';
 
@@ -25,6 +26,7 @@ export class MonitoringService {
     private readonly probeService: ProbeService,
     private readonly monitoringResultsRepository: MonitoringResultsRepository,
     private readonly alertsService: AlertsService,
+    private readonly realtimePublisher: RealtimePublisher,
   ) {}
 
   /** Run one check for a service and store a row in `monitoring_results`. */
@@ -33,6 +35,7 @@ export class MonitoringService {
     const outcome = await this.probeService.probe(service);
     const result = await this.monitoringResultsRepository.recordCheck(service, outcome);
     await this.alertsService.evaluateAfterCheck(service.id, result);
+    await this.realtimePublisher.publishServiceStatusUpdated(service.user.id, service.id, result);
     return result;
   }
 

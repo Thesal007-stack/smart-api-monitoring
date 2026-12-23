@@ -8,6 +8,7 @@ import { Module } from '@nestjs/common';
 import { GraphQLModule } from '@nestjs/graphql';
 import { ApolloDriver } from '@nestjs/apollo';
 import { join } from 'node:path';
+import { createGraphqlContext, isBearerAuthorizationHeader, readConnectionAuthorization, } from './graphql-context.js';
 const isProduction = process.env.NODE_ENV === 'production';
 const apiPackageRoot = join(import.meta.dirname, '../..');
 let GraphqlModule = class GraphqlModule {
@@ -21,9 +22,23 @@ GraphqlModule = __decorate([
                 sortSchema: true,
                 path: 'graphql',
                 useGlobalPrefix: true,
-                context: ({ req, res }) => ({ req, res }),
+                context: createGraphqlContext,
                 graphiql: !isProduction,
                 introspection: !isProduction,
+                subscriptions: {
+                    'graphql-ws': {
+                        onConnect: (context) => {
+                            const authorization = readConnectionAuthorization(context.connectionParams ?? {});
+                            if (!isBearerAuthorizationHeader(authorization)) {
+                                const socket = context.extra
+                                    .socket;
+                                socket?.close(4401, 'Unauthorized');
+                                return false;
+                            }
+                            return true;
+                        },
+                    },
+                },
             }),
         ],
     })

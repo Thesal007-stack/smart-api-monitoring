@@ -11,6 +11,7 @@ import { MonitoringResult } from '../../domain/entities/monitoring-result.entity
 import { MonitoringResultsRepository } from '../../infrastructure/persistence/repositories/monitoring-results.repository.js';
 import { AlertsModule } from '../alerts/alerts.module.js';
 import { AuthModule } from '../auth/auth.module.js';
+import { RealtimeModule } from '../realtime/realtime.module.js';
 import { ServicesModule } from '../services/services.module.js';
 import { GraphqlProbeService } from './graphql-probe.service.js';
 import { MonitoredServiceResolver } from './monitored-service.resolver.js';
@@ -30,6 +31,7 @@ MonitoringModule = __decorate([
             ScheduleModule.forRoot(),
             TypeOrmModule.forFeature([MonitoringResult]),
             AlertsModule,
+            RealtimeModule,
             ServicesModule,
             forwardRef(() => AuthModule),
         ],

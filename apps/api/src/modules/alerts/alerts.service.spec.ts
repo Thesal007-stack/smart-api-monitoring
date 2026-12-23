@@ -10,6 +10,10 @@ const noopNotificationService = {
   notifyLifecycle: vi.fn().mockResolvedValue(undefined),
 };
 
+const noopRealtimePublisher = {
+  publishIncidentUpdated: vi.fn().mockResolvedValue(undefined),
+};
+
 function result(success: boolean, checkedAt: Date): MonitoringResult {
   return {
     id: `r-${checkedAt.getTime()}`,
@@ -38,6 +42,17 @@ describe('AlertsService', () => {
         kind: 'opened',
         incident: { id: 'inc-1' },
       }),
+      findByIdWithService: vi.fn().mockResolvedValue({
+        id: 'inc-1',
+        status: 'OPEN',
+        startedAt: t2,
+        resolvedAt: null,
+        lastErrorMessage: 'down',
+        service: { id: 'svc-1', name: 'API', user: { id: 'user-1' } },
+      }),
+    };
+    const realtimePublisher = {
+      publishIncidentUpdated: vi.fn().mockResolvedValue(undefined),
     };
     const monitoringResultsRepository = {
       findRecentByServiceId: vi
@@ -50,6 +65,7 @@ describe('AlertsService', () => {
       incidentsService as unknown as IncidentsService,
       monitoringResultsRepository as unknown as MonitoringResultsRepository,
       noopNotificationService as unknown as IncidentNotificationService,
+      realtimePublisher as never,
     );
 
     const outcome = await service.evaluateAfterCheck('svc-1', latest);
@@ -59,6 +75,7 @@ describe('AlertsService', () => {
       kind: 'opened',
       incident: { id: 'inc-1' },
     });
+    expect(realtimePublisher.publishIncidentUpdated).toHaveBeenCalled();
     expect(outcome.consecutiveFailures).toBe(3);
     expect(incidentsService.applyEvaluation).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -92,6 +109,7 @@ describe('AlertsService', () => {
       incidentsService as unknown as IncidentsService,
       monitoringResultsRepository as unknown as MonitoringResultsRepository,
       noopNotificationService as unknown as IncidentNotificationService,
+      noopRealtimePublisher as never,
     );
 
     const outcome = await service.evaluateAfterCheck('svc-1', latest);

@@ -11,6 +11,7 @@ export declare class IncidentsService {
         status?: IncidentStatus;
         limit?: number;
     }): Promise<Incident[]>;
+    findByIdWithService(incidentId: string): Promise<Incident | null>;
     getByIdForUser(incidentId: string, userId: string): Promise<Incident>;
     applyEvaluation(input: IncidentEvaluationInput): Promise<IncidentLifecycleEvent>;
 }

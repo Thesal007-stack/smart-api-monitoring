@@ -15,6 +15,10 @@ const noopAlertsService = {
   evaluateAfterCheck: vi.fn().mockResolvedValue({ evaluated: true }),
 };
 
+const noopRealtimePublisher = {
+  publishServiceStatusUpdated: vi.fn().mockResolvedValue(undefined),
+};
+
 describe('MonitoringService', () => {
   const service: MonitoredService = {
     id: 'svc-1',
@@ -63,12 +67,16 @@ describe('MonitoringService', () => {
     const alertsService = {
       evaluateAfterCheck: vi.fn().mockResolvedValue({ evaluated: true }),
     };
+    const realtimePublisher = {
+      publishServiceStatusUpdated: vi.fn().mockResolvedValue(undefined),
+    };
 
     const monitoring = new MonitoringService(
       servicesService as unknown as ServicesService,
       probeService as unknown as ProbeService,
       monitoringResultsRepository as unknown as MonitoringResultsRepository,
       alertsService as unknown as AlertsService,
+      realtimePublisher as never,
     );
 
     await expect(monitoring.runCheck('svc-1')).resolves.toEqual(saved);
@@ -76,6 +84,11 @@ describe('MonitoringService', () => {
     expect(probeService.probe).toHaveBeenCalledWith(service);
     expect(monitoringResultsRepository.recordCheck).toHaveBeenCalledWith(service, outcome);
     expect(alertsService.evaluateAfterCheck).toHaveBeenCalledWith('svc-1', saved);
+    expect(realtimePublisher.publishServiceStatusUpdated).toHaveBeenCalledWith(
+      'user-1',
+      'svc-1',
+      saved,
+    );
   });
 
   it('propagates when the service does not exist', async () => {
@@ -90,6 +103,7 @@ describe('MonitoringService', () => {
       probeService as unknown as ProbeService,
       monitoringResultsRepository as unknown as MonitoringResultsRepository,
       noopAlertsService as unknown as AlertsService,
+      noopRealtimePublisher as never,
     );
 
     await expect(monitoring.runCheck('missing')).rejects.toBeInstanceOf(NotFoundException);
@@ -130,6 +144,7 @@ describe('MonitoringService', () => {
       probeService as unknown as ProbeService,
       monitoringResultsRepository as unknown as MonitoringResultsRepository,
       noopAlertsService as unknown as AlertsService,
+      noopRealtimePublisher as never,
     );
 
     await expect(monitoring.runDueChecks(now)).resolves.toBe(1);
@@ -158,6 +173,7 @@ describe('MonitoringService', () => {
       {} as ProbeService,
       monitoringResultsRepository as unknown as MonitoringResultsRepository,
       noopAlertsService as unknown as AlertsService,
+      noopRealtimePublisher as never,
     );
 
     const cursor = encodeMonitoringResultsCursor({
@@ -186,6 +202,7 @@ describe('MonitoringService', () => {
       {} as ProbeService,
       monitoringResultsRepository as unknown as MonitoringResultsRepository,
       noopAlertsService as unknown as AlertsService,
+      noopRealtimePublisher as never,
     );
 
     await expect(monitoring.getUptime24h('svc-1', now)).resolves.toBe(75);
@@ -217,6 +234,7 @@ describe('MonitoringService', () => {
       {} as ProbeService,
       monitoringResultsRepository as unknown as MonitoringResultsRepository,
       noopAlertsService as unknown as AlertsService,
+      noopRealtimePublisher as never,
     );
 
     await expect(monitoring.getDashboardSummaryForUser('user-1')).resolves.toEqual({
@@ -240,6 +258,7 @@ describe('MonitoringService', () => {
       {} as ProbeService,
       monitoringResultsRepository as unknown as MonitoringResultsRepository,
       noopAlertsService as unknown as AlertsService,
+      noopRealtimePublisher as never,
     );
 
     await expect(monitoring.getLatencyStats('svc-1', StatsPeriod.DAYS_7, now)).resolves.toEqual({

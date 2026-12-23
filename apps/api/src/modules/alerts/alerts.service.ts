@@ -8,9 +8,11 @@ import {
   historyLimitForRule,
   isFailureForAlerts,
 } from './alert-evaluation.util.js';
+import { toIncidentObject } from './alerts.model.js';
 import { IncidentNotificationService } from './incident-notification.service.js';
 import { IncidentsService } from './incidents.service.js';
 import type { IncidentLifecycleEvent } from './incident-lifecycle.types.js';
+import { RealtimePublisher } from '../realtime/realtime.publisher.js';
 
 export type AlertEvaluationResult = {
   evaluated: boolean;
@@ -29,6 +31,7 @@ export class AlertsService {
     private readonly incidentsService: IncidentsService,
     private readonly monitoringResultsRepository: MonitoringResultsRepository,
     private readonly incidentNotificationService: IncidentNotificationService,
+    private readonly realtimePublisher: RealtimePublisher,
   ) {}
 
   /**
@@ -87,6 +90,7 @@ export class AlertsService {
       lifecycle.kind === 'none' ? undefined : lifecycle.incident.id;
 
     await this.maybeNotifyIncident(serviceId, lifecycle);
+    await this.maybePublishIncidentRealtime(lifecycle);
 
     return {
       evaluated: true,
@@ -106,5 +110,20 @@ export class AlertsService {
       return;
     }
     await this.incidentNotificationService.notifyLifecycle(serviceId, lifecycle);
+  }
+
+  private async maybePublishIncidentRealtime(lifecycle: IncidentLifecycleEvent): Promise<void> {
+    if (lifecycle.kind !== 'opened' && lifecycle.kind !== 'resolved') {
+      return;
+    }
+    const incident = await this.incidentsService.findByIdWithService(lifecycle.incident.id);
+    const ownerUserId = incident?.service?.user?.id;
+    if (!incident?.service || !ownerUserId) {
+      return;
+    }
+    await this.realtimePublisher.publishIncidentUpdated(
+      ownerUserId,
+      toIncidentObject(incident),
+    );
   }
 }

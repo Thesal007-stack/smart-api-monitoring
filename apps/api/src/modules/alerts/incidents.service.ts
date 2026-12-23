@@ -32,6 +32,11 @@ export class IncidentsService {
     });
   }
 
+  /** Loads service + owner for realtime subscription payloads (P7-T04). */
+  findByIdWithService(incidentId: string): Promise<Incident | null> {
+    return this.incidentsRepository.findByIdWithService(incidentId);
+  }
+
   async getByIdForUser(incidentId: string, userId: string): Promise<Incident> {
     const incident = await this.incidentsRepository.findByIdForUser(incidentId, userId);
     if (!incident?.service) {

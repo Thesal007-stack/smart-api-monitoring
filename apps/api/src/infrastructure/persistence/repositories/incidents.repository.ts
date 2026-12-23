@@ -15,6 +15,13 @@ export class IncidentsRepository {
     return this.repo.findOne({ where: { id: incidentId } });
   }
 
+  findByIdWithService(incidentId: string): Promise<Incident | null> {
+    return this.repo.findOne({
+      where: { id: incidentId },
+      relations: { service: { user: true } },
+    });
+  }
+
   findByIdForUser(incidentId: string, userId: string): Promise<Incident | null> {
     return this.repo.findOne({
       where: {

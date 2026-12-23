@@ -15,6 +15,8 @@ import { AuthModule } from './modules/auth/auth.module.js';
 import { MonitoringModule } from './modules/monitoring/monitoring.module.js';
 import { ServicesModule } from './modules/services/services.module.js';
 import { UsersModule } from './modules/users/users.module.js';
+import { PubSubModule } from './modules/realtime/pubsub.module.js';
+import { RealtimeModule } from './modules/realtime/realtime.module.js';
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 let AppModule = class AppModule {
 };
@@ -22,11 +24,13 @@ AppModule = __decorate([
     Module({
         imports: [
             DatabaseModule,
+            PubSubModule,
             GraphqlModule,
             HealthModule,
             UsersModule,
             ServicesModule,
             MonitoringModule,
+            RealtimeModule,
             AuthModule,
             ObserveModule.forRoot({
                 appKey: process.env.OBSERVE_APP_KEY ?? 'YOUR_APP_KEY',

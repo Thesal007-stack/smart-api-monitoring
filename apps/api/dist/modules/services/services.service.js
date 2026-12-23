@@ -23,7 +23,7 @@ let ServicesService = class ServicesService extends BaseService {
         return this.servicesRepository.findAllActive();
     }
     async getByIdForMonitoring(serviceId) {
-        const service = await this.findById(serviceId);
+        const service = await this.servicesRepository.findByIdWithOwner(serviceId);
         if (!service) {
             throw new NotFoundException(`Service ${serviceId} not found`);
         }

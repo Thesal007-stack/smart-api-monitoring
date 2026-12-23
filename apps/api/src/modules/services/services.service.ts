@@ -21,7 +21,7 @@ export class ServicesService extends BaseService<MonitoredService> {
 
   /** Load a service for internal monitoring jobs (no user ownership filter). */
   async getByIdForMonitoring(serviceId: string): Promise<MonitoredService> {
-    const service = await this.findById(serviceId);
+    const service = await this.servicesRepository.findByIdWithOwner(serviceId);
     if (!service) {
       throw new NotFoundException(`Service ${serviceId} not found`);
     }

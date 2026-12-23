@@ -3,6 +3,7 @@ import { AlertRulesRepository } from '../../infrastructure/persistence/repositor
 import { MonitoringResultsRepository } from '../../infrastructure/persistence/repositories/monitoring-results.repository.js';
 import { IncidentNotificationService } from './incident-notification.service.js';
 import { IncidentsService } from './incidents.service.js';
+import { RealtimePublisher } from '../realtime/realtime.publisher.js';
 export type AlertEvaluationResult = {
     evaluated: boolean;
     consecutiveFailures: number;
@@ -16,7 +17,9 @@ export declare class AlertsService {
     private readonly incidentsService;
     private readonly monitoringResultsRepository;
     private readonly incidentNotificationService;
-    constructor(alertRulesRepository: AlertRulesRepository, incidentsService: IncidentsService, monitoringResultsRepository: MonitoringResultsRepository, incidentNotificationService: IncidentNotificationService);
+    private readonly realtimePublisher;
+    constructor(alertRulesRepository: AlertRulesRepository, incidentsService: IncidentsService, monitoringResultsRepository: MonitoringResultsRepository, incidentNotificationService: IncidentNotificationService, realtimePublisher: RealtimePublisher);
     evaluateAfterCheck(serviceId: string, latestResult: MonitoringResult): Promise<AlertEvaluationResult>;
     private maybeNotifyIncident;
+    private maybePublishIncidentRealtime;
 }

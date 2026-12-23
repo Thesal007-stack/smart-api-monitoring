@@ -28,6 +28,9 @@ let IncidentsService = class IncidentsService {
             limit,
         });
     }
+    findByIdWithService(incidentId) {
+        return this.incidentsRepository.findByIdWithService(incidentId);
+    }
     async getByIdForUser(incidentId, userId) {
         const incident = await this.incidentsRepository.findByIdForUser(incidentId, userId);
         if (!incident?.service) {
