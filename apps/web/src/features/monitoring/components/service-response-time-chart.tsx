@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import {
   CartesianGrid,
   Line,
@@ -74,12 +74,8 @@ export function ServiceResponseTimeChart({ serviceId }: ServiceResponseTimeChart
   const [period, setPeriod] = useState<StatsPeriod>(StatsPeriod.Hours_24);
   const { data, loading, error } = useMonitoringLatencyChart(serviceId, period);
 
-  const points = useMemo(() => {
-    if (!data?.monitoringResults.items) {
-      return [];
-    }
-    return buildLatencyChartPoints(data.monitoringResults.items, period);
-  }, [data?.monitoringResults.items, period]);
+  const historyItems = data?.monitoringResults.items;
+  const points = historyItems ? buildLatencyChartPoints(historyItems, period) : [];
 
   const stats = data?.latencyStats;
 
