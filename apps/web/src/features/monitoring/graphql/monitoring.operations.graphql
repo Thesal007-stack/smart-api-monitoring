@@ -1,0 +1,30 @@
+query MonitoringHistory($serviceId: ID!, $limit: Int = 20, $cursor: String) {
+  monitoringResults(serviceId: $serviceId, limit: $limit, cursor: $cursor) {
+    items {
+      id
+      success
+      responseTimeMs
+      checkedAt
+      statusCode
+      errorMessage
+    }
+    nextCursor
+  }
+}
+
+query MonitoringLatencyChart($serviceId: ID!, $period: StatsPeriod! = HOURS_24) {
+  latencyStats(serviceId: $serviceId, period: $period) {
+    period
+    sampleCount
+    averageMs
+    p95Ms
+    p99Ms
+  }
+  monitoringResults(serviceId: $serviceId, limit: 100) {
+    items {
+      checkedAt
+      responseTimeMs
+      success
+    }
+  }
+}

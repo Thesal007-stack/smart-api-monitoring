@@ -93,6 +93,21 @@ describe('MonitoringResolver', () => {
     });
   });
 
+  it('dashboardSummary returns aggregate counts for the current user', async () => {
+    const summary = { totalServices: 5, healthyCount: 4, unhealthyCount: 1 };
+    const monitoringService = {
+      getDashboardSummaryForUser: vi.fn().mockResolvedValue(summary),
+    };
+
+    const resolver = new MonitoringResolver(
+      monitoringService as unknown as MonitoringService,
+      {} as ServicesService,
+    );
+
+    await expect(resolver.dashboardSummary(user)).resolves.toEqual(summary);
+    expect(monitoringService.getDashboardSummaryForUser).toHaveBeenCalledWith('user-1');
+  });
+
   it('latencyStats verifies ownership and returns aggregates', async () => {
     const servicesService = {
       getForUser: vi.fn().mockResolvedValue(service),

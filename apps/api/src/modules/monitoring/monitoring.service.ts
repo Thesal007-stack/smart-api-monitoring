@@ -85,6 +85,33 @@ export class MonitoringService {
     return computeUptimePercent(counts.successful, counts.total);
   }
 
+  async getDashboardSummaryForUser(userId: string) {
+    const services = await this.servicesService.listForUser(userId);
+    const latestByServiceId = await this.monitoringResultsRepository.findLatestByServiceIds(
+      services.map((service) => service.id),
+    );
+
+    let healthyCount = 0;
+    let unhealthyCount = 0;
+    for (const service of services) {
+      const latest = latestByServiceId.get(service.id);
+      if (!latest) {
+        continue;
+      }
+      if (latest.success) {
+        healthyCount += 1;
+      } else {
+        unhealthyCount += 1;
+      }
+    }
+
+    return {
+      totalServices: services.length,
+      healthyCount,
+      unhealthyCount,
+    };
+  }
+
   async getLatencyStats(serviceId: string, period: StatsPeriod, now = new Date()) {
     const since = new Date(now.getTime() - statsPeriodToDurationMs(period));
     const responseTimesMs =

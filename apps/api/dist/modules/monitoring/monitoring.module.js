@@ -15,6 +15,7 @@ import { GraphqlProbeService } from './graphql-probe.service.js';
 import { MonitoredServiceResolver } from './monitored-service.resolver.js';
 import { MonitoringLatestResultLoader } from './monitoring-latest-result.loader.js';
 import { MonitoringUptime24hLoader } from './monitoring-uptime24h.loader.js';
+import { MonitoringUptime7dLoader } from './monitoring-uptime7d.loader.js';
 import { MonitoringResolver } from './monitoring.resolver.js';
 import { MonitoringScheduler } from './monitoring.scheduler.js';
 import { MonitoringService } from './monitoring.service.js';
@@ -39,6 +40,7 @@ MonitoringModule = __decorate([
             MonitoringScheduler,
             MonitoringLatestResultLoader,
             MonitoringUptime24hLoader,
+            MonitoringUptime7dLoader,
             MonitoringResolver,
             MonitoredServiceResolver,
         ],

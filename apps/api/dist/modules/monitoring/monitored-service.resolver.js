@@ -14,13 +14,16 @@ import { Float, Parent, ResolveField, Resolver } from '@nestjs/graphql';
 import { MonitoredServiceObject } from '../services/services.model.js';
 import { MonitoringLatestResultLoader } from './monitoring-latest-result.loader.js';
 import { MonitoringUptime24hLoader } from './monitoring-uptime24h.loader.js';
+import { MonitoringUptime7dLoader } from './monitoring-uptime7d.loader.js';
 import { MonitoringResultObject, toMonitoringResultObject } from './monitoring.model.js';
 let MonitoredServiceResolver = class MonitoredServiceResolver {
     latestResultLoader;
     uptime24hLoader;
-    constructor(latestResultLoader, uptime24hLoader) {
+    uptime7dLoader;
+    constructor(latestResultLoader, uptime24hLoader, uptime7dLoader) {
         this.latestResultLoader = latestResultLoader;
         this.uptime24hLoader = uptime24hLoader;
+        this.uptime7dLoader = uptime7dLoader;
     }
     async latestResult(service) {
         const entity = await this.latestResultLoader.load(service.id);
@@ -28,6 +31,9 @@ let MonitoredServiceResolver = class MonitoredServiceResolver {
     }
     uptime24h(service) {
         return this.uptime24hLoader.load(service.id);
+    }
+    uptime7d(service) {
+        return this.uptime7dLoader.load(service.id);
     }
 };
 __decorate([
@@ -50,10 +56,21 @@ __decorate([
     __metadata("design:paramtypes", [MonitoredServiceObject]),
     __metadata("design:returntype", Promise)
 ], MonitoredServiceResolver.prototype, "uptime24h", null);
+__decorate([
+    ResolveField(() => Float, {
+        nullable: true,
+        description: 'Uptime percentage over the rolling last 7 days',
+    }),
+    __param(0, Parent()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [MonitoredServiceObject]),
+    __metadata("design:returntype", Promise)
+], MonitoredServiceResolver.prototype, "uptime7d", null);
 MonitoredServiceResolver = __decorate([
     Resolver(() => MonitoredServiceObject),
     __metadata("design:paramtypes", [MonitoringLatestResultLoader,
-        MonitoringUptime24hLoader])
+        MonitoringUptime24hLoader,
+        MonitoringUptime7dLoader])
 ], MonitoredServiceResolver);
 export { MonitoredServiceResolver };
 //# sourceMappingURL=monitored-service.resolver.js.map

@@ -163,15 +163,15 @@ Actionable implementation tasks for the Smart API Monitoring Platform. Phases ma
 
 | ID | Task | Deps | SRS | Est. |
 |----|------|------|-----|------|
-| P5-T01 | Install `recharts` in `apps/web` | — | DASH-3 | 0.5h |
-| P5-T02 | Optional: init shadcn/ui for layout primitives | — | — | 2h |
-| P5-T03 | `dashboardSummary` query + summary cards | P4-T10 | DASH-1 | 2h |
-| P5-T04 | Services table: status badge, last latency, last check time | P4-T10 | DASH-2 | 3h |
-| P5-T05 | Service detail page: metadata + latest checks | P4-T11 | DASH-2, DASH-5 | 3h |
-| P5-T06 | History table with pagination | P4-T11 | DASH-5 | 2h |
-| P5-T07 | Line chart: response time over time | P5-T01, P4-T11 | DASH-3 | 3h |
-| P5-T08 | Uptime % display for 24h / 7d | P4-T12 | DASH-4 | 2h |
-| P5-T09 | Empty states and loading skeletons | P5-T04 | — | 2h |
+| P5-T01 | Install `recharts` in `apps/web` | — | DASH-3 | 0.5h ✅ |
+| P5-T02 | Optional: init shadcn/ui for layout primitives | — | — | 2h ✅ |
+| P5-T03 | `dashboardSummary` query + summary cards | P4-T10 | DASH-1 | 2h ✅ |
+| P5-T04 | Services table: status badge, last latency, last check time | P4-T10 | DASH-2 | 3h ✅ |
+| P5-T05 | Service detail page: metadata + latest checks | P4-T11 | DASH-2, DASH-5 | 3h ✅ |
+| P5-T06 | History table with pagination | P4-T11 | DASH-5 | 2h ✅ |
+| P5-T07 | Line chart: response time over time | P5-T01, P4-T11 | DASH-3 | 3h ✅ |
+| P5-T08 | Uptime % display for 24h / 7d | P4-T12 | DASH-4 | 2h ✅ |
+| P5-T09 | Empty states and loading skeletons | P5-T04 | — | 2h ✅ |
 
 **Phase 5 exit criteria:** **First milestone complete** for at least REST monitoring.
 

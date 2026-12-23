@@ -2,18 +2,21 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo } from "react";
+import { useEffect } from "react";
 import { clearAccessToken } from "@/core/auth/auth-token";
+import { DashboardSummaryCards } from "@/features/dashboard/components/dashboard-summary-cards";
 import { DashboardPageHeader } from "@/features/dashboard/components/dashboard-page-header";
+import { useDashboardSummary } from "@/features/dashboard/hooks/use-dashboard-summary";
 import { HealthStatus } from "@/features/health/components/health-status";
 import { useMe } from "@/features/auth/hooks/use-me";
-import { useServices } from "@/features/services/hooks/use-services";
+import { MetricCardsSkeleton, PageHeaderSkeleton } from "@/shared/components/loading-skeletons";
 import { apolloErrorMessage } from "@/shared/lib/form-errors";
 
 export function DashboardHome() {
   const router = useRouter();
   const { data: meData, loading: meLoading, error: meError } = useMe();
-  const { data: servicesData, loading: servicesLoading } = useServices();
+  const { data: summaryData, loading: summaryLoading, error: summaryError } =
+    useDashboardSummary();
 
   useEffect(() => {
     if (!meError) {
@@ -26,14 +29,13 @@ export function DashboardHome() {
     }
   }, [meError, router]);
 
-  const stats = useMemo(() => {
-    const services = servicesData?.services ?? [];
-    const active = services.filter((s) => s.isActive).length;
-    return { total: services.length, active, paused: services.length - active };
-  }, [servicesData]);
-
   if (meLoading) {
-    return <p className="acme-status-muted" role="status">Loading your account…</p>;
+    return (
+      <div className="space-y-8">
+        <PageHeaderSkeleton />
+        <MetricCardsSkeleton count={3} />
+      </div>
+    );
   }
 
   if (meError) {
@@ -61,26 +63,18 @@ export function DashboardHome() {
         }
       />
 
-      <div className="acme-stat-grid">
-        <div className="acme-card acme-stat">
-          <p className="acme-stat__label">Services</p>
-          <p className="acme-stat__value">
-            {servicesLoading && !servicesData ? "—" : stats.total}
-          </p>
-        </div>
-        <div className="acme-card acme-stat">
-          <p className="acme-stat__label">Active probes</p>
-          <p className="acme-stat__value text-[var(--acme-ok)]">
-            {servicesLoading && !servicesData ? "—" : stats.active}
-          </p>
-        </div>
-        <div className="acme-card acme-stat">
-          <p className="acme-stat__label">Paused</p>
-          <p className="acme-stat__value text-acme-muted">
-            {servicesLoading && !servicesData ? "—" : stats.paused}
-          </p>
-        </div>
-      </div>
+      {summaryError ? (
+        <p className="acme-callout-error" role="alert">
+          {apolloErrorMessage(summaryError)}
+        </p>
+      ) : (
+        <DashboardSummaryCards
+          loading={summaryLoading}
+          totalServices={summaryData?.dashboardSummary.totalServices ?? null}
+          healthyCount={summaryData?.dashboardSummary.healthyCount ?? null}
+          unhealthyCount={summaryData?.dashboardSummary.unhealthyCount ?? null}
+        />
+      )}
 
       <section className="space-y-3">
         <h2 className="acme-section__title">Platform health</h2>

@@ -36,6 +36,9 @@ export function ServiceRowActions({ serviceId, serviceName }: ServiceRowActionsP
   return (
     <div className="flex flex-col items-start gap-1">
       <span className="flex flex-wrap items-center gap-3">
+        <Link href={`/dashboard/services/${serviceId}`} className="acme-link text-sm">
+          View
+        </Link>
         <Link href={`/dashboard/services/${serviceId}/edit`} className="acme-link text-sm">
           Edit
         </Link>

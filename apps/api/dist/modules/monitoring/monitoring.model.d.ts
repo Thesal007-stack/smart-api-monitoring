@@ -12,6 +12,11 @@ export declare class MonitoringResultsPageObject {
     items: MonitoringResultObject[];
     nextCursor: string | null;
 }
+export declare class DashboardSummaryObject {
+    totalServices: number;
+    healthyCount: number;
+    unhealthyCount: number;
+}
 export declare class LatencyStatsObject {
     period: StatsPeriod;
     sampleCount: number;

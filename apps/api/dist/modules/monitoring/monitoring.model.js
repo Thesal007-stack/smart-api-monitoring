@@ -64,6 +64,31 @@ MonitoringResultsPageObject = __decorate([
     ObjectType('MonitoringResultsPage')
 ], MonitoringResultsPageObject);
 export { MonitoringResultsPageObject };
+let DashboardSummaryObject = class DashboardSummaryObject {
+    totalServices;
+    healthyCount;
+    unhealthyCount;
+};
+__decorate([
+    Field(() => Int),
+    __metadata("design:type", Number)
+], DashboardSummaryObject.prototype, "totalServices", void 0);
+__decorate([
+    Field(() => Int, {
+        description: 'Services whose latest probe succeeded',
+    }),
+    __metadata("design:type", Number)
+], DashboardSummaryObject.prototype, "healthyCount", void 0);
+__decorate([
+    Field(() => Int, {
+        description: 'Services whose latest probe failed',
+    }),
+    __metadata("design:type", Number)
+], DashboardSummaryObject.prototype, "unhealthyCount", void 0);
+DashboardSummaryObject = __decorate([
+    ObjectType('DashboardSummary')
+], DashboardSummaryObject);
+export { DashboardSummaryObject };
 let LatencyStatsObject = class LatencyStatsObject {
     period;
     sampleCount;

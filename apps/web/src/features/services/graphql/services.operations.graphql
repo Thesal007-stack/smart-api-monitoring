@@ -5,6 +5,11 @@ query ServicesList {
     type
     url
     isActive
+    latestResult {
+      success
+      responseTimeMs
+      checkedAt
+    }
   }
 }
 
@@ -46,4 +51,30 @@ mutation UpdateService($id: ID!, $input: UpdateServiceInput!) {
 
 mutation DeleteService($id: ID!) {
   deleteService(id: $id)
+}
+
+query ServiceOverview($id: ID!) {
+  service(id: $id) {
+    id
+    name
+    type
+    url
+    method
+    headersJson
+    body
+    graphqlQuery
+    intervalSeconds
+    timeoutMs
+    isActive
+    latestResult {
+      id
+      success
+      responseTimeMs
+      checkedAt
+      statusCode
+      errorMessage
+    }
+    uptime24h
+    uptime7d
+  }
 }

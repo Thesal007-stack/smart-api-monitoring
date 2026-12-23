@@ -1,0 +1,7 @@
+query DashboardSummary {
+  dashboardSummary {
+    totalServices
+    healthyCount
+    unhealthyCount
+  }
+}

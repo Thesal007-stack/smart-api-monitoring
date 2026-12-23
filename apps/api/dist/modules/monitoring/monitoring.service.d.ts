@@ -15,6 +15,11 @@ export declare class MonitoringService {
         nextCursor: string | null;
     }>;
     getUptime24h(serviceId: string, now?: Date): Promise<number | null>;
+    getDashboardSummaryForUser(userId: string): Promise<{
+        totalServices: number;
+        healthyCount: number;
+        unhealthyCount: number;
+    }>;
     getLatencyStats(serviceId: string, period: StatsPeriod, now?: Date): Promise<{
         sampleCount: number;
         averageMs: number | null;

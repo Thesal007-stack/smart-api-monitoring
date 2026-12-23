@@ -35,6 +35,22 @@ export class MonitoringResultsPageObject {
   nextCursor!: string | null;
 }
 
+@ObjectType('DashboardSummary')
+export class DashboardSummaryObject {
+  @Field(() => Int)
+  totalServices!: number;
+
+  @Field(() => Int, {
+    description: 'Services whose latest probe succeeded',
+  })
+  healthyCount!: number;
+
+  @Field(() => Int, {
+    description: 'Services whose latest probe failed',
+  })
+  unhealthyCount!: number;
+}
+
 @ObjectType('LatencyStats')
 export class LatencyStatsObject {
   @Field(() => StatsPeriod)

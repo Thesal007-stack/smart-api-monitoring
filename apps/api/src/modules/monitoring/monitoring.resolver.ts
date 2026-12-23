@@ -5,6 +5,7 @@ import { CurrentUser } from '../auth/current-user.decorator.js';
 import { GqlAuthGuard } from '../auth/gql-auth.guard.js';
 import { ServicesService } from '../services/services.service.js';
 import {
+  DashboardSummaryObject,
   LatencyStatsObject,
   MonitoringResultObject,
   MonitoringResultsPageObject,
@@ -19,6 +20,14 @@ export class MonitoringResolver {
     private readonly monitoringService: MonitoringService,
     private readonly servicesService: ServicesService,
   ) {}
+
+  @UseGuards(GqlAuthGuard)
+  @Query(() => DashboardSummaryObject, {
+    description: 'Aggregate health counts for your monitored services',
+  })
+  async dashboardSummary(@CurrentUser() user: User): Promise<DashboardSummaryObject> {
+    return this.monitoringService.getDashboardSummaryForUser(user.id);
+  }
 
   @UseGuards(GqlAuthGuard)
   @Query(() => MonitoringResultsPageObject, {
