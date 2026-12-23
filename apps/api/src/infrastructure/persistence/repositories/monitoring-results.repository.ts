@@ -4,6 +4,7 @@ import { Repository } from 'typeorm';
 import { MonitoringResult } from '../../../domain/entities/monitoring-result.entity.js';
 import type { MonitoredService } from '../../../domain/entities/service.entity.js';
 import type { ProbeOutcome } from '../../../shared/probe-outcome.js';
+import { sanitizeProbeErrorMessage } from '../../../shared/redact-secrets.js';
 import type { MonitoringResultsCursor } from '../../../shared/monitoring-results-cursor.js';
 
 @Injectable()
@@ -29,7 +30,7 @@ export class MonitoringResultsRepository {
         success: outcome.success,
         statusCode: outcome.statusCode,
         responseTimeMs: outcome.responseTimeMs,
-        errorMessage: outcome.errorMessage,
+        errorMessage: sanitizeProbeErrorMessage(outcome.errorMessage),
       }),
     );
   }

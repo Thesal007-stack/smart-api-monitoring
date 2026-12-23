@@ -8,6 +8,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn, UpdateDateColumn, } from 'typeorm';
+import { serviceHeadersTransformer } from '../../shared/service-headers.transformer.js';
 import { ServiceType } from './service-type.enum.js';
 import { User } from './user.entity.js';
 let MonitoredService = class MonitoredService {
@@ -52,7 +53,7 @@ __decorate([
     __metadata("design:type", String)
 ], MonitoredService.prototype, "method", void 0);
 __decorate([
-    Column({ type: 'jsonb', nullable: true }),
+    Column({ type: 'jsonb', nullable: true, transformer: serviceHeadersTransformer }),
     __metadata("design:type", Object)
 ], MonitoredService.prototype, "headers", void 0);
 __decorate([

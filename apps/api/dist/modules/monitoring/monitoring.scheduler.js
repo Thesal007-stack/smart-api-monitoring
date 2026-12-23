@@ -10,6 +10,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 var MonitoringScheduler_1;
 import { Injectable, Logger } from '@nestjs/common';
 import { Interval } from '@nestjs/schedule';
+import { redactSecretsInText } from '../../shared/redact-secrets.js';
 import { MonitoringService } from './monitoring.service.js';
 const DEFAULT_TICK_MS = 10_000;
 const MIN_TICK_MS = 1_000;
@@ -44,8 +45,10 @@ let MonitoringScheduler = MonitoringScheduler_1 = class MonitoringScheduler {
             }
         }
         catch (error) {
-            const stack = error instanceof Error ? error.stack : String(error);
-            this.logger.error('Monitoring tick failed', stack);
+            const detail = error instanceof Error
+                ? (error.stack ?? error.message ?? 'unknown error')
+                : String(error);
+            this.logger.error('Monitoring tick failed', redactSecretsInText(detail));
         }
         finally {
             this.tickInFlight = false;

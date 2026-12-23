@@ -14,6 +14,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { MonitoringResult } from '../../../domain/entities/monitoring-result.entity.js';
+import { sanitizeProbeErrorMessage } from '../../../shared/redact-secrets.js';
 let MonitoringResultsRepository = class MonitoringResultsRepository {
     repo;
     constructor(repo) {
@@ -29,7 +30,7 @@ let MonitoringResultsRepository = class MonitoringResultsRepository {
             success: outcome.success,
             statusCode: outcome.statusCode,
             responseTimeMs: outcome.responseTimeMs,
-            errorMessage: outcome.errorMessage,
+            errorMessage: sanitizeProbeErrorMessage(outcome.errorMessage),
         }));
     }
     findLatestByServiceId(serviceId) {
