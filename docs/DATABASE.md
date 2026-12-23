@@ -10,7 +10,11 @@ Domain entities and database bootstrap are split per [ARCHITECTURE.md](./ARCHITE
 apps/api/src/domain/entities/
 ├── user.entity.ts
 ├── service.entity.ts
-└── monitoring-result.entity.ts
+├── monitoring-result.entity.ts
+├── alert-rule.entity.ts
+├── incident.entity.ts
+├── notification-channel.entity.ts
+└── notification-log.entity.ts
 
 apps/api/src/infrastructure/database/
 ├── data-source.ts          # TypeORM CLI (migrations)
@@ -87,19 +91,59 @@ Group services and members.
 
 ### `alert_rules`
 
-Per-service thresholds: consecutive failures, recovery count.
+One rule per service (`service_id` unique).
+
+| Column | Type | Notes |
+|--------|------|-------|
+| id | UUID PK | |
+| service_id | UUID FK → services | Unique; cascade delete |
+| consecutive_failures_threshold | INT | Default 3 |
+| consecutive_successes_to_resolve | INT | Default 2 |
+| latency_threshold_ms | INT | Nullable; optional latency alert |
+| is_enabled | BOOLEAN | Default true |
+| created_at / updated_at | TIMESTAMPTZ | |
 
 ### `incidents`
 
-Open/closed outages linked to `service_id`, started_at, resolved_at.
+| Column | Type | Notes |
+|--------|------|-------|
+| id | UUID PK | |
+| service_id | UUID FK → services | |
+| status | ENUM | `OPEN`, `RESOLVED` |
+| started_at | TIMESTAMPTZ | |
+| resolved_at | TIMESTAMPTZ | Nullable |
+| last_notified_at | TIMESTAMPTZ | Nullable |
+| last_error_message | TEXT | Nullable |
+| created_at / updated_at | TIMESTAMPTZ | |
+
+Index: `(service_id, status)`.
 
 ### `notification_channels`
 
-Telegram chat id, type, encrypted token reference.
+| Column | Type | Notes |
+|--------|------|-------|
+| id | UUID PK | |
+| user_id | UUID FK → users | Owner |
+| label | VARCHAR | Nullable display name |
+| type | ENUM | `TELEGRAM` (extensible) |
+| chat_id | VARCHAR | Telegram chat id |
+| bot_token_encrypted | TEXT | Encrypted at rest (`CREDENTIALS_KEY`) |
+| is_enabled | BOOLEAN | Default true |
+| created_at / updated_at | TIMESTAMPTZ | |
 
 ### `notification_logs`
 
 Audit of sent alerts.
+
+| Column | Type | Notes |
+|--------|------|-------|
+| id | UUID PK | |
+| channel_id | UUID FK → notification_channels | |
+| incident_id | UUID FK → incidents | Nullable; `SET NULL` on delete |
+| status | ENUM | `SENT`, `FAILED` |
+| external_message_id | VARCHAR | Nullable (e.g. Telegram message id) |
+| error_message | TEXT | Nullable |
+| created_at | TIMESTAMPTZ | |
 
 ## Relationships (full model)
 

@@ -1,0 +1,7 @@
+{
+  "query": "mutation Register($email: String!, $password: String!) { register(email: $email, password: $password) { accessToken user { id email } } }",
+  "variables": {
+    "email": "curl-test@example.com",
+    "password": "Testpass1"
+  }
+}

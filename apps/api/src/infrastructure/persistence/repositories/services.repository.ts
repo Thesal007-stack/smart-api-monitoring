@@ -27,6 +27,13 @@ export class ServicesRepository {
     });
   }
 
+  findByIdWithOwner(id: string): Promise<MonitoredService | null> {
+    return this.repo.findOne({
+      where: { id },
+      relations: { user: true },
+    });
+  }
+
   findAllActive(): Promise<MonitoredService[]> {
     return this.repo.find({
       where: { isActive: true },

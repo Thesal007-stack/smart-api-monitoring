@@ -76,6 +76,27 @@ type LatencyStats {
   p95Ms: Int
   p99Ms: Int
 }
+
+enum IncidentStatus { OPEN RESOLVED }
+
+type Incident {
+  id: ID!
+  serviceId: ID!
+  serviceName: String!
+  status: IncidentStatus!
+  startedAt: DateTime!
+  resolvedAt: DateTime
+  lastErrorMessage: String
+}
+
+type AlertRule {
+  id: ID!
+  serviceId: ID!
+  consecutiveFailuresThreshold: Int!
+  consecutiveSuccessesToResolve: Int!
+  latencyThresholdMs: Int
+  isEnabled: Boolean!
+}
 ```
 
 ## Queries
@@ -88,6 +109,9 @@ type LatencyStats {
 | `monitoringResults(serviceId, limit, cursor)` | Yes | History |
 | `dashboardSummary` | Yes | Aggregate counts |
 | `latencyStats(serviceId, period)` | Yes | avg, p95, p99 |
+| `incidents(status?, limit?)` | Yes | Outage history for your services |
+| `incident(id)` | Yes | Single incident |
+| `alertRule(serviceId)` | Yes | Per-service thresholds; `null` = defaults |
 
 Example:
 
@@ -120,6 +144,7 @@ query Dashboard {
 | `updateService(id, input)` | Yes | Update configuration |
 | `deleteService(id)` | Yes | Remove service |
 | `runCheckNow(serviceId)` | Yes | Run one probe immediately; returns `MonitoringResult` |
+| `upsertAlertRule(serviceId, input)` | Yes | Create/update consecutive-failure thresholds |
 
 `CreateServiceInput` aligns with `@acme/contracts` Zod schemas shared between API validation and client forms.
 

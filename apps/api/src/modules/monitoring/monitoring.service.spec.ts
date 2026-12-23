@@ -6,9 +6,14 @@ import { MonitoredService } from '../../domain/entities/service.entity.js';
 import { MonitoringResultsRepository } from '../../infrastructure/persistence/repositories/monitoring-results.repository.js';
 import { ServicesService } from '../services/services.service.js';
 import { encodeMonitoringResultsCursor } from '../../shared/monitoring-results-cursor.js';
+import { AlertsService } from '../alerts/alerts.service.js';
 import { MonitoringService } from './monitoring.service.js';
 import { ProbeService } from './probe.service.js';
 import { StatsPeriod } from './stats-period.enum.js';
+
+const noopAlertsService = {
+  evaluateAfterCheck: vi.fn().mockResolvedValue({ evaluated: true }),
+};
 
 describe('MonitoringService', () => {
   const service: MonitoredService = {
@@ -55,17 +60,22 @@ describe('MonitoringService', () => {
     const monitoringResultsRepository = {
       recordCheck: vi.fn().mockResolvedValue(saved),
     };
+    const alertsService = {
+      evaluateAfterCheck: vi.fn().mockResolvedValue({ evaluated: true }),
+    };
 
     const monitoring = new MonitoringService(
       servicesService as unknown as ServicesService,
       probeService as unknown as ProbeService,
       monitoringResultsRepository as unknown as MonitoringResultsRepository,
+      alertsService as unknown as AlertsService,
     );
 
     await expect(monitoring.runCheck('svc-1')).resolves.toEqual(saved);
     expect(servicesService.getByIdForMonitoring).toHaveBeenCalledWith('svc-1');
     expect(probeService.probe).toHaveBeenCalledWith(service);
     expect(monitoringResultsRepository.recordCheck).toHaveBeenCalledWith(service, outcome);
+    expect(alertsService.evaluateAfterCheck).toHaveBeenCalledWith('svc-1', saved);
   });
 
   it('propagates when the service does not exist', async () => {
@@ -79,6 +89,7 @@ describe('MonitoringService', () => {
       servicesService as unknown as ServicesService,
       probeService as unknown as ProbeService,
       monitoringResultsRepository as unknown as MonitoringResultsRepository,
+      noopAlertsService as unknown as AlertsService,
     );
 
     await expect(monitoring.runCheck('missing')).rejects.toBeInstanceOf(NotFoundException);
@@ -118,6 +129,7 @@ describe('MonitoringService', () => {
       servicesService as unknown as ServicesService,
       probeService as unknown as ProbeService,
       monitoringResultsRepository as unknown as MonitoringResultsRepository,
+      noopAlertsService as unknown as AlertsService,
     );
 
     await expect(monitoring.runDueChecks(now)).resolves.toBe(1);
@@ -145,6 +157,7 @@ describe('MonitoringService', () => {
       {} as ServicesService,
       {} as ProbeService,
       monitoringResultsRepository as unknown as MonitoringResultsRepository,
+      noopAlertsService as unknown as AlertsService,
     );
 
     const cursor = encodeMonitoringResultsCursor({
@@ -172,6 +185,7 @@ describe('MonitoringService', () => {
       {} as ServicesService,
       {} as ProbeService,
       monitoringResultsRepository as unknown as MonitoringResultsRepository,
+      noopAlertsService as unknown as AlertsService,
     );
 
     await expect(monitoring.getUptime24h('svc-1', now)).resolves.toBe(75);
@@ -202,6 +216,7 @@ describe('MonitoringService', () => {
       servicesService as unknown as ServicesService,
       {} as ProbeService,
       monitoringResultsRepository as unknown as MonitoringResultsRepository,
+      noopAlertsService as unknown as AlertsService,
     );
 
     await expect(monitoring.getDashboardSummaryForUser('user-1')).resolves.toEqual({
@@ -224,6 +239,7 @@ describe('MonitoringService', () => {
       {} as ServicesService,
       {} as ProbeService,
       monitoringResultsRepository as unknown as MonitoringResultsRepository,
+      noopAlertsService as unknown as AlertsService,
     );
 
     await expect(monitoring.getLatencyStats('svc-1', StatsPeriod.DAYS_7, now)).resolves.toEqual({

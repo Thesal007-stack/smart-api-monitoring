@@ -181,12 +181,12 @@ Actionable implementation tasks for the Smart API Monitoring Platform. Phases ma
 
 | ID | Task | Deps | SRS | Est. |
 |----|------|------|-----|------|
-| P6-T01 | Entities + QueryRunner migration (`createTable` / `addColumn`) for alert/incident/notification tables | P4-T07 | ALERT-1 | 3h |
-| P6-T02 | `AlertsModule`: evaluate consecutive failures after each check | P6-T01 | ALERT-1 | 4h |
-| P6-T03 | Open/resolve `Incident` records | P6-T02 | ALERT-3 | 2h |
-| P6-T04 | Telegram notifier service + env bot token | P6-T03 | ALERT-2 | 4h |
-| P6-T05 | GraphQL: list incidents, configure alert rule per service | P6-T03 | ALERT-1 | 3h |
-| P6-T06 | UI: incidents list + link to service | P6-T05 | ALERT-3 | 3h |
+| P6-T01 | Entities + QueryRunner migration (`createTable` / `addColumn`) for alert/incident/notification tables | P4-T07 | ALERT-1 | 3h ✅ |
+| P6-T02 | `AlertsModule`: evaluate consecutive failures after each check | P6-T01 | ALERT-1 | 4h ✅ |
+| P6-T03 | Open/resolve `Incident` records | P6-T02 | ALERT-3 | 2h ✅ |
+| P6-T04 | Telegram notifier service + env bot token | P6-T03 | ALERT-2 | 4h ✅ |
+| P6-T05 | GraphQL: list incidents, configure alert rule per service | P6-T03 | ALERT-1 | 3h ✅ |
+| P6-T06 | UI: incidents list + link to service | P6-T05 | ALERT-3 | 3h ✅ |
 
 **Optional (same phase):** Redis + BullMQ for async notification retries ([ALERT_SYSTEM.md](./ALERT_SYSTEM.md)).
 

@@ -1,0 +1,11 @@
+query IncidentsList($status: IncidentStatus, $limit: Int) {
+  incidents(status: $status, limit: $limit) {
+    id
+    serviceId
+    serviceName
+    status
+    startedAt
+    resolvedAt
+    lastErrorMessage
+  }
+}

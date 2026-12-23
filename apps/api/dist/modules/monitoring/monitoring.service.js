@@ -13,6 +13,7 @@ import { ServicesService } from '../services/services.service.js';
 import { isMonitoringCheckDue } from './monitoring-due.util.js';
 import { decodeMonitoringResultsCursor, encodeMonitoringResultsCursor, } from '../../shared/monitoring-results-cursor.js';
 import { computeLatencyStats, computeUptimePercent } from '../../shared/monitoring-stats.js';
+import { AlertsService } from '../alerts/alerts.service.js';
 import { ProbeService } from './probe.service.js';
 import { statsPeriodToDurationMs } from './stats-period.enum.js';
 const DEFAULT_RESULTS_PAGE_SIZE = 20;
@@ -23,15 +24,19 @@ let MonitoringService = class MonitoringService {
     servicesService;
     probeService;
     monitoringResultsRepository;
-    constructor(servicesService, probeService, monitoringResultsRepository) {
+    alertsService;
+    constructor(servicesService, probeService, monitoringResultsRepository, alertsService) {
         this.servicesService = servicesService;
         this.probeService = probeService;
         this.monitoringResultsRepository = monitoringResultsRepository;
+        this.alertsService = alertsService;
     }
     async runCheck(serviceId) {
         const service = await this.servicesService.getByIdForMonitoring(serviceId);
         const outcome = await this.probeService.probe(service);
-        return this.monitoringResultsRepository.recordCheck(service, outcome);
+        const result = await this.monitoringResultsRepository.recordCheck(service, outcome);
+        await this.alertsService.evaluateAfterCheck(service.id, result);
+        return result;
     }
     async runDueChecks(now = new Date()) {
         const services = await this.servicesService.listActive();
@@ -95,7 +100,8 @@ MonitoringService = __decorate([
     Injectable(),
     __metadata("design:paramtypes", [ServicesService,
         ProbeService,
-        MonitoringResultsRepository])
+        MonitoringResultsRepository,
+        AlertsService])
 ], MonitoringService);
 export { MonitoringService };
 //# sourceMappingURL=monitoring.service.js.map

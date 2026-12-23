@@ -1,0 +1,1 @@
+{"version":3,"file":"incident-duration.js","sourceRoot":"","sources":["../../src/shared/incident-duration.ts"],"names":[],"mappings":"AACA,MAAM,UAAU,kBAAkB,CAChC,SAAe,EACf,UAAuB;IAEvB,IAAI,CAAC,UAAU,EAAE,CAAC;QAChB,OAAO,IAAI,CAAC;IACd,CAAC;IACD,OAAO,IAAI,CAAC,GAAG,CAAC,CAAC,EAAE,UAAU,CAAC,OAAO,EAAE,GAAG,SAAS,CAAC,OAAO,EAAE,CAAC,CAAC;AACjE,CAAC"}

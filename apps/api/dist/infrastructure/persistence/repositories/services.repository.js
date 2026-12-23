@@ -33,6 +33,12 @@ let ServicesRepository = class ServicesRepository {
             where: { id, user: { id: userId } },
         });
     }
+    findByIdWithOwner(id) {
+        return this.repo.findOne({
+            where: { id },
+            relations: { user: true },
+        });
+    }
     findAllActive() {
         return this.repo.find({
             where: { isActive: true },

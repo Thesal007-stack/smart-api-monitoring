@@ -28,6 +28,44 @@ type ServicesTableSkeletonProps = {
   rows?: number;
 };
 
+type IncidentsTableSkeletonProps = {
+  rows?: number;
+};
+
+export function IncidentsTableSkeleton({ rows = 5 }: IncidentsTableSkeletonProps) {
+  return (
+    <div
+      className="acme-card acme-table-wrap"
+      aria-busy="true"
+      aria-label="Loading incidents table"
+    >
+      <table className="acme-table">
+        <caption className="sr-only">Loading incidents</caption>
+        <thead>
+          <tr>
+            <th scope="col">Service</th>
+            <th scope="col">Status</th>
+            <th scope="col">Started</th>
+            <th scope="col">Resolved</th>
+            <th scope="col">Last error</th>
+          </tr>
+        </thead>
+        <tbody>
+          {Array.from({ length: rows }).map((_, index) => (
+            <tr key={index}>
+              {Array.from({ length: 5 }).map((__, cellIndex) => (
+                <td key={cellIndex}>
+                  <Skeleton className="h-4 w-full max-w-[7rem] bg-[var(--acme-bg-elevated)]" />
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 export function ServicesTableSkeleton({ rows = 5 }: ServicesTableSkeletonProps) {
   return (
     <div

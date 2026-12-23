@@ -39,6 +39,16 @@ let MonitoringResultsRepository = class MonitoringResultsRepository {
             order: { checkedAt: 'DESC' },
         });
     }
+    findRecentByServiceId(serviceId, limit) {
+        if (limit < 1) {
+            return Promise.resolve([]);
+        }
+        return this.repo.find({
+            where: { service: { id: serviceId } },
+            order: { checkedAt: 'DESC', id: 'DESC' },
+            take: limit,
+        });
+    }
     async findLatestByServiceIds(serviceIds) {
         if (serviceIds.length === 0) {
             return new Map();
