@@ -7,6 +7,7 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
+import { serviceHeadersTransformer } from '../../shared/service-headers.transformer.js';
 import { ServiceType } from './service-type.enum.js';
 import { User } from './user.entity.js';
 
@@ -31,7 +32,7 @@ export class MonitoredService {
   @Column({ type: 'varchar', default: 'GET' })
   method!: string;
 
-  @Column({ type: 'jsonb', nullable: true })
+  @Column({ type: 'jsonb', nullable: true, transformer: serviceHeadersTransformer })
   headers!: Record<string, string> | null;
 
   @Column({ type: 'text', nullable: true })

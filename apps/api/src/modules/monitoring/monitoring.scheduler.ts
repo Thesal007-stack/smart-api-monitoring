@@ -1,5 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { Interval } from '@nestjs/schedule';
+import { redactSecretsInText } from '../../shared/redact-secrets.js';
 import { MonitoringService } from './monitoring.service.js';
 
 const DEFAULT_TICK_MS = 10_000;
@@ -39,8 +40,11 @@ export class MonitoringScheduler {
         this.logger.log(`Executed ${executed} monitoring check(s)`);
       }
     } catch (error) {
-      const stack = error instanceof Error ? error.stack : String(error);
-      this.logger.error('Monitoring tick failed', stack);
+      const detail =
+        error instanceof Error
+          ? (error.stack ?? error.message ?? 'unknown error')
+          : String(error);
+      this.logger.error('Monitoring tick failed', redactSecretsInText(detail));
     } finally {
       this.tickInFlight = false;
     }

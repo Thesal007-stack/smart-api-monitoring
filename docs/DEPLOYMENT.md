@@ -29,6 +29,7 @@ Optional: inject fresh Neon env when starting dev: `npx neon-env run -- npm run 
 |----------|---------|---------|
 | `DATABASE_URL` | `postgresql://monitor:monitor@localhost:5432/smart_api_monitor` or Neon URI in `.env.local` | TypeORM / `pg` (runtime) |
 | `JWT_SECRET` | long random string | Sign JWTs |
+| `CREDENTIALS_KEY` | long random string | AES key material for encrypted service header values at rest |
 | `PORT` | `3001` | HTTP listen |
 | `OBSERVE_APP_KEY` | (optional) | NestJS Observe telemetry |
 

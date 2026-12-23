@@ -16,6 +16,7 @@ jobs:
     env:
       # Build/test only — not used to reach a real database in unit tests.
       JWT_SECRET: ci-jwt-secret-use-a-long-random-string-in-production
+      CREDENTIALS_KEY: ci-credentials-key-use-a-long-random-string-in-production
       API_URL: http://localhost:3001
 
     steps:

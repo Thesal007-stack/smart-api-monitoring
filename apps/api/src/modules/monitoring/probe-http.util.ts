@@ -1,4 +1,8 @@
 import { type AxiosRequestConfig, isAxiosError } from 'axios';
+import {
+  axiosNetworkErrorCode,
+  sanitizeProbeErrorMessage,
+} from '../../shared/redact-secrets.js';
 import { SsrfBlockedError } from '../../shared/ssrf-guard.js';
 import type { ProbeOutcome } from '../../shared/probe-outcome.js';
 
@@ -36,7 +40,7 @@ export function probeFailure(
     success: false,
     statusCode: opts.statusCode,
     responseTimeMs: elapsedMs(started),
-    errorMessage: opts.errorMessage,
+    errorMessage: sanitizeProbeErrorMessage(opts.errorMessage),
   };
 }
 
@@ -65,12 +69,11 @@ export function axiosProbeFailure(started: number, error: unknown): ProbeOutcome
     }
     return probeFailure(started, {
       statusCode: null,
-      errorMessage: error.message || 'request_failed',
+      errorMessage: axiosNetworkErrorCode(error),
     });
   }
 
-  const message = error instanceof Error ? error.message : 'request_failed';
-  return probeFailure(started, { statusCode: null, errorMessage: message });
+  return probeFailure(started, { statusCode: null, errorMessage: 'request_failed' });
 }
 
 export function httpSuccess(statusCode: number): boolean {

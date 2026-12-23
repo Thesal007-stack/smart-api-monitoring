@@ -152,8 +152,8 @@ Actionable implementation tasks for the Smart API Monitoring Platform. Phases ma
 
 | ID | Task | Deps | SRS | Est. |
 |----|------|------|-----|------|
-| P4-T13 | Encrypt sensitive header values at rest (env `CREDENTIALS_KEY`) | P3-T02 | NFR-2 | 3h |
-| P4-T14 | Redact secrets in logs and `error_message` | P4-T07 | NFR-2 | 1h |
+| P4-T13 | Encrypt sensitive header values at rest (env `CREDENTIALS_KEY`) | P3-T02 | NFR-2 | 3h ✅ |
+| P4-T14 | Redact secrets in logs and `error_message` | P4-T07 | NFR-2 | 1h ✅ |
 
 **Phase 4 exit criteria:** Active services checked on interval; results queryable via GraphQL.
 

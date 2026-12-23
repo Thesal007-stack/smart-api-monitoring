@@ -1,4 +1,5 @@
 import { isAxiosError } from 'axios';
+import { axiosNetworkErrorCode, sanitizeProbeErrorMessage, } from '../../shared/redact-secrets.js';
 import { SsrfBlockedError } from '../../shared/ssrf-guard.js';
 export const HTTP_SUCCESS_MIN = 200;
 export const HTTP_SUCCESS_MAX = 299;
@@ -23,7 +24,7 @@ export function probeFailure(started, opts) {
         success: false,
         statusCode: opts.statusCode,
         responseTimeMs: elapsedMs(started),
-        errorMessage: opts.errorMessage,
+        errorMessage: sanitizeProbeErrorMessage(opts.errorMessage),
     };
 }
 export function ssrfProbeFailure(started) {
@@ -49,11 +50,10 @@ export function axiosProbeFailure(started, error) {
         }
         return probeFailure(started, {
             statusCode: null,
-            errorMessage: error.message || 'request_failed',
+            errorMessage: axiosNetworkErrorCode(error),
         });
     }
-    const message = error instanceof Error ? error.message : 'request_failed';
-    return probeFailure(started, { statusCode: null, errorMessage: message });
+    return probeFailure(started, { statusCode: null, errorMessage: 'request_failed' });
 }
 export function httpSuccess(statusCode) {
     return statusCode >= HTTP_SUCCESS_MIN && statusCode <= HTTP_SUCCESS_MAX;

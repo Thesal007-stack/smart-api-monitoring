@@ -1,0 +1,1 @@
+process.env.CREDENTIALS_KEY ??= 'vitest-credentials-key-not-for-production';
