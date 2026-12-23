@@ -9,6 +9,7 @@ export declare class MonitoringResultsRepository {
     get repository(): Repository<MonitoringResult>;
     recordCheck(service: MonitoredService, outcome: ProbeOutcome, checkedAt?: Date): Promise<MonitoringResult>;
     findLatestByServiceId(serviceId: string): Promise<MonitoringResult | null>;
+    findRecentByServiceId(serviceId: string, limit: number): Promise<MonitoringResult[]>;
     findLatestByServiceIds(serviceIds: string[]): Promise<Map<string, MonitoringResult>>;
     countChecksInWindow(serviceId: string, since: Date): Promise<{
         total: number;

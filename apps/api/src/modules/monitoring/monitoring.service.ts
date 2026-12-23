@@ -8,6 +8,7 @@ import {
   encodeMonitoringResultsCursor,
 } from '../../shared/monitoring-results-cursor.js';
 import { computeLatencyStats, computeUptimePercent } from '../../shared/monitoring-stats.js';
+import { AlertsService } from '../alerts/alerts.service.js';
 import { ProbeService } from './probe.service.js';
 import { StatsPeriod, statsPeriodToDurationMs } from './stats-period.enum.js';
 
@@ -23,13 +24,16 @@ export class MonitoringService {
     private readonly servicesService: ServicesService,
     private readonly probeService: ProbeService,
     private readonly monitoringResultsRepository: MonitoringResultsRepository,
+    private readonly alertsService: AlertsService,
   ) {}
 
   /** Run one check for a service and store a row in `monitoring_results`. */
   async runCheck(serviceId: string): Promise<MonitoringResult> {
     const service = await this.servicesService.getByIdForMonitoring(serviceId);
     const outcome = await this.probeService.probe(service);
-    return this.monitoringResultsRepository.recordCheck(service, outcome);
+    const result = await this.monitoringResultsRepository.recordCheck(service, outcome);
+    await this.alertsService.evaluateAfterCheck(service.id, result);
+    return result;
   }
 
   /**

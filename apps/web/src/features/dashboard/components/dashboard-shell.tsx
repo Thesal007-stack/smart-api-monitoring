@@ -26,6 +26,12 @@ const NAV: NavItem[] = [
     hint: "02",
     match: (p) => p.startsWith("/dashboard/services"),
   },
+  {
+    href: "/dashboard/incidents",
+    label: "Incidents",
+    hint: "03",
+    match: (p) => p.startsWith("/dashboard/incidents"),
+  },
 ];
 
 function navClass(active: boolean) {

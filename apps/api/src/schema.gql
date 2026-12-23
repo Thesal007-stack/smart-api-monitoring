@@ -2,6 +2,15 @@
 # THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
 # ------------------------------------------------------
 
+type AlertRule {
+  consecutiveFailuresThreshold: Int!
+  consecutiveSuccessesToResolve: Int!
+  id: ID!
+  isEnabled: Boolean!
+  latencyThresholdMs: Int
+  serviceId: ID!
+}
+
 type AuthPayload {
   accessToken: String!
   user: User!
@@ -34,6 +43,28 @@ type DashboardSummary {
 type Health {
   status: String!
   timestamp: String!
+}
+
+type Incident {
+  id: ID!
+  lastErrorMessage: String
+
+  """ISO-8601 when the incident resolved"""
+  resolvedAt: String
+  serviceId: ID!
+
+  """Monitored service display name"""
+  serviceName: String!
+
+  """ISO-8601 when the incident started"""
+  startedAt: String!
+  status: IncidentStatus!
+}
+
+"""Outage lifecycle state"""
+enum IncidentStatus {
+  OPEN
+  RESOLVED
 }
 
 type LatencyStats {
@@ -105,14 +136,28 @@ type Mutation {
 
   """Update monitored service configuration"""
   updateService(id: ID!, input: UpdateServiceInput!): MonitoredService!
+
+  """Create or update alert thresholds for a service you own"""
+  upsertAlertRule(input: UpsertAlertRuleInput!, serviceId: ID!): AlertRule!
 }
 
 type Query {
+  """
+  Per-service alert thresholds; null uses built-in defaults until configured
+  """
+  alertRule(serviceId: ID!): AlertRule
+
   """Aggregate health counts for your monitored services"""
   dashboardSummary: DashboardSummary!
 
   """API liveness check"""
   health: Health!
+
+  """Single incident you own"""
+  incident(id: ID!): Incident!
+
+  """Incidents for services you own (newest first)"""
+  incidents(limit: Int = 50, status: IncidentStatus): [Incident!]!
 
   """Response-time aggregates for successful checks in a rolling window"""
   latencyStats(period: StatsPeriod! = HOURS_24, serviceId: ID!): LatencyStats!
@@ -152,6 +197,13 @@ input UpdateServiceInput {
   timeoutMs: Int
   type: ServiceType
   url: String
+}
+
+input UpsertAlertRuleInput {
+  consecutiveFailuresThreshold: Int!
+  consecutiveSuccessesToResolve: Int!
+  isEnabled: Boolean!
+  latencyThresholdMs: Int
 }
 
 type User {

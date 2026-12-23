@@ -42,6 +42,18 @@ export class MonitoringResultsRepository {
     });
   }
 
+  /** Newest-first probe rows for alert streak evaluation. */
+  findRecentByServiceId(serviceId: string, limit: number): Promise<MonitoringResult[]> {
+    if (limit < 1) {
+      return Promise.resolve([]);
+    }
+    return this.repo.find({
+      where: { service: { id: serviceId } },
+      order: { checkedAt: 'DESC', id: 'DESC' },
+      take: limit,
+    });
+  }
+
   async findLatestByServiceIds(serviceIds: string[]): Promise<Map<string, MonitoringResult>> {
     if (serviceIds.length === 0) {
       return new Map();

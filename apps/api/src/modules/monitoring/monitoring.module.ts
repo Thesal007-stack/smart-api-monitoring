@@ -3,6 +3,7 @@ import { ScheduleModule } from '@nestjs/schedule';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { MonitoringResult } from '../../domain/entities/monitoring-result.entity.js';
 import { MonitoringResultsRepository } from '../../infrastructure/persistence/repositories/monitoring-results.repository.js';
+import { AlertsModule } from '../alerts/alerts.module.js';
 import { AuthModule } from '../auth/auth.module.js';
 import { ServicesModule } from '../services/services.module.js';
 import { GraphqlProbeService } from './graphql-probe.service.js';
@@ -20,6 +21,7 @@ import { RestProbeService } from './rest-probe.service.js';
   imports: [
     ScheduleModule.forRoot(),
     TypeOrmModule.forFeature([MonitoringResult]),
+    AlertsModule,
     ServicesModule,
     forwardRef(() => AuthModule),
   ],
