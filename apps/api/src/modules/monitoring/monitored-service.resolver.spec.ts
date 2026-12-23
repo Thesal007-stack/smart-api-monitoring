@@ -5,15 +5,18 @@ import { MonitoredServiceObject } from '../services/services.model.js';
 import { MonitoredServiceResolver } from './monitored-service.resolver.js';
 import { MonitoringLatestResultLoader } from './monitoring-latest-result.loader.js';
 import { MonitoringUptime24hLoader } from './monitoring-uptime24h.loader.js';
+import { MonitoringUptime7dLoader } from './monitoring-uptime7d.loader.js';
 import { toMonitoringResultObject } from './monitoring.model.js';
 
 function createResolver(loaders: {
   latestResultLoader: { load: ReturnType<typeof vi.fn> };
   uptime24hLoader?: { load: ReturnType<typeof vi.fn> };
+  uptime7dLoader?: { load: ReturnType<typeof vi.fn> };
 }) {
   return new MonitoredServiceResolver(
     loaders.latestResultLoader as unknown as MonitoringLatestResultLoader,
     (loaders.uptime24hLoader ?? { load: vi.fn() }) as unknown as MonitoringUptime24hLoader,
+    (loaders.uptime7dLoader ?? { load: vi.fn() }) as unknown as MonitoringUptime7dLoader,
   );
 }
 
@@ -75,5 +78,18 @@ describe('MonitoredServiceResolver', () => {
 
     await expect(resolver.uptime24h(service)).resolves.toBe(99.5);
     expect(uptime24hLoader.load).toHaveBeenCalledWith('svc-1');
+  });
+
+  it('uptime7d loads rolling 7d availability', async () => {
+    const uptime7dLoader = {
+      load: vi.fn().mockResolvedValue(98.25),
+    };
+    const resolver = createResolver({
+      latestResultLoader: { load: vi.fn() },
+      uptime7dLoader,
+    });
+
+    await expect(resolver.uptime7d(service)).resolves.toBe(98.25);
+    expect(uptime7dLoader.load).toHaveBeenCalledWith('svc-1');
   });
 });

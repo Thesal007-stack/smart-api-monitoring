@@ -15,6 +15,7 @@ export declare class MonitoredServiceObject {
     isActive: boolean;
     latestResult?: MonitoringResultObject | null;
     uptime24h?: number | null;
+    uptime7d?: number | null;
 }
 export declare class CreateServiceInput {
     name: string;

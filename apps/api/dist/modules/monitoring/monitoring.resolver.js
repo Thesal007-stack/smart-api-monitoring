@@ -16,7 +16,7 @@ import { User } from '../../domain/entities/user.entity.js';
 import { CurrentUser } from '../auth/current-user.decorator.js';
 import { GqlAuthGuard } from '../auth/gql-auth.guard.js';
 import { ServicesService } from '../services/services.service.js';
-import { LatencyStatsObject, MonitoringResultObject, MonitoringResultsPageObject, toMonitoringResultObject, } from './monitoring.model.js';
+import { DashboardSummaryObject, LatencyStatsObject, MonitoringResultObject, MonitoringResultsPageObject, toMonitoringResultObject, } from './monitoring.model.js';
 import { MonitoringService } from './monitoring.service.js';
 import { StatsPeriod } from './stats-period.enum.js';
 let MonitoringResolver = class MonitoringResolver {
@@ -25,6 +25,9 @@ let MonitoringResolver = class MonitoringResolver {
     constructor(monitoringService, servicesService) {
         this.monitoringService = monitoringService;
         this.servicesService = servicesService;
+    }
+    async dashboardSummary(user) {
+        return this.monitoringService.getDashboardSummaryForUser(user.id);
     }
     async monitoringResults(user, serviceId, limit, cursor) {
         await this.servicesService.getForUser(serviceId, user.id);
@@ -44,6 +47,16 @@ let MonitoringResolver = class MonitoringResolver {
         return toMonitoringResultObject(result);
     }
 };
+__decorate([
+    UseGuards(GqlAuthGuard),
+    Query(() => DashboardSummaryObject, {
+        description: 'Aggregate health counts for your monitored services',
+    }),
+    __param(0, CurrentUser()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [User]),
+    __metadata("design:returntype", Promise)
+], MonitoringResolver.prototype, "dashboardSummary", null);
 __decorate([
     UseGuards(GqlAuthGuard),
     Query(() => MonitoringResultsPageObject, {

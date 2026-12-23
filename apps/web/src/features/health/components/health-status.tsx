@@ -1,12 +1,13 @@
 "use client";
 
 import { useHealth } from "@/features/health/hooks/use-health";
+import { HealthStatusSkeleton } from "@/shared/components/loading-skeletons";
 
 export function HealthStatus() {
   const { data, loading, error } = useHealth();
 
   if (loading) {
-    return <p className="acme-status-muted" role="status">Checking API health…</p>;
+    return <HealthStatusSkeleton />;
   }
 
   if (error) {

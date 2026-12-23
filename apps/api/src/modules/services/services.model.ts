@@ -55,6 +55,12 @@ export class MonitoredServiceObject {
     description: 'Uptime percentage over the rolling last 24 hours',
   })
   uptime24h?: number | null;
+
+  @Field(() => Float, {
+    nullable: true,
+    description: 'Uptime percentage over the rolling last 7 days',
+  })
+  uptime7d?: number | null;
 }
 
 @InputType()

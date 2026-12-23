@@ -26,6 +26,7 @@ let MonitoredServiceObject = class MonitoredServiceObject {
     isActive;
     latestResult;
     uptime24h;
+    uptime7d;
 };
 __decorate([
     Field(() => ID),
@@ -88,6 +89,13 @@ __decorate([
     }),
     __metadata("design:type", Object)
 ], MonitoredServiceObject.prototype, "uptime24h", void 0);
+__decorate([
+    Field(() => Float, {
+        nullable: true,
+        description: 'Uptime percentage over the rolling last 7 days',
+    }),
+    __metadata("design:type", Object)
+], MonitoredServiceObject.prototype, "uptime7d", void 0);
 MonitoredServiceObject = __decorate([
     ObjectType('MonitoredService')
 ], MonitoredServiceObject);

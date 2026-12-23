@@ -181,6 +181,37 @@ describe('MonitoringService', () => {
     );
   });
 
+  it('getDashboardSummaryForUser counts latest probe outcomes', async () => {
+    const servicesService = {
+      listForUser: vi.fn().mockResolvedValue([
+        { id: 'a' },
+        { id: 'b' },
+        { id: 'c' },
+      ]),
+    };
+    const monitoringResultsRepository = {
+      findLatestByServiceIds: vi.fn().mockResolvedValue(
+        new Map([
+          ['a', { success: true }],
+          ['b', { success: false }],
+        ]),
+      ),
+    };
+
+    const monitoring = new MonitoringService(
+      servicesService as unknown as ServicesService,
+      {} as ProbeService,
+      monitoringResultsRepository as unknown as MonitoringResultsRepository,
+    );
+
+    await expect(monitoring.getDashboardSummaryForUser('user-1')).resolves.toEqual({
+      totalServices: 3,
+      healthyCount: 1,
+      unhealthyCount: 1,
+    });
+    expect(servicesService.listForUser).toHaveBeenCalledWith('user-1');
+  });
+
   it('getLatencyStats aggregates successful response times', async () => {
     const now = new Date('2026-06-01T12:00:00.000Z');
     const monitoringResultsRepository = {
